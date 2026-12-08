@@ -87,6 +87,19 @@
         .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
         .loading { text-align: center; padding: 20px; color: #5f6368; }
     </style>
+
+    <style>
+        /* Conflict rules, real join preview and undo — 300px safe */
+        .mf-note { font-size: 12px; color: #5f6368; line-height: 1.4; margin: 6px 0 10px; }
+        .mf-row { border-bottom: 1px solid #eee; padding: 5px 0; font-size: 12px; word-break: break-word; }
+        .mf-scroll { max-height: 220px; overflow-y: auto; overflow-x: hidden; }
+        .mf-stat { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; }
+        .mf-stat span:last-child { font-weight: 600; color: #1a73e8; }
+        .mf-status { padding: 8px; border-radius: 4px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
+        .mf-ok { background: #e6f4ea; color: #137333; }
+        .mf-bad { background: #fce8e6; color: #b3261e; }
+        .mf-info { background: #e8f0fe; color: #1967d2; }
+    </style>
 </head>
 <body>
     <div class="container">
@@ -115,7 +128,7 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Target Sheet Name:</label>
+                <label class="form-label" for="append-target-sheet">Target Sheet Name:</label>
                 <input type="text" class="form-input" id="append-target-sheet" placeholder="Merged_Data">
             </div>
 
@@ -141,7 +154,7 @@
             </div>
 
             <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="previewAppend()">
+                <button class="btn btn-secondary btn-full" onclick="runAppendPreview()">
                     <i class="material-icons">preview</i>
                     Preview Merge
                 </button>
@@ -175,12 +188,12 @@
                 <div class="join-sheet">
                     <div class="join-sheet-title">Left Sheet</div>
                     <div class="form-group">
-                        <select class="form-select" id="join-left-sheet" onchange="loadJoinSheetHeaders('left')">
+                        <select class="form-select" id="join-left-sheet" onchange="loadJoinSheetHeaders('left')" aria-label="Left sheet for join">
                             <option value="">Select sheet...</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Key Column:</label>
+                        <label class="form-label" for="join-left-key">Key Column:</label>
                         <select class="form-select" id="join-left-key">
                             <option value="">Select column...</option>
                         </select>
@@ -190,12 +203,12 @@
                 <div class="join-sheet">
                     <div class="join-sheet-title">Right Sheet</div>
                     <div class="form-group">
-                        <select class="form-select" id="join-right-sheet" onchange="loadJoinSheetHeaders('right')">
+                        <select class="form-select" id="join-right-sheet" onchange="loadJoinSheetHeaders('right')" aria-label="Right sheet for join">
                             <option value="">Select sheet...</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Key Column:</label>
+                        <label class="form-label" for="join-right-key">Key Column:</label>
                         <select class="form-select" id="join-right-key">
                             <option value="">Select column...</option>
                         </select>
@@ -213,8 +226,26 @@
                 </div>
             </div>
 
+
             <div class="form-group">
-                <label class="form-label">Target Sheet Name:</label>
+                <label class="form-label" for="mf-conflict-rule">When both sheets have a value in the same column:</label>
+                <select class="form-select" id="mf-conflict-rule" onchange="mfToggleSeparator()">
+                    <option value="left">Keep the left value</option>
+                    <option value="right">Keep the right value</option>
+                    <option value="nonEmpty">Keep whichever side is filled in</option>
+                    <option value="concat">Keep both, joined by a separator</option>
+                    <option value="bothColumns">Keep both, in two separate columns</option>
+                </select>
+                <div class="mf-note">This only applies where the two sheets share a column name and both rows hold a different, non-empty value.</div>
+            </div>
+
+            <div class="form-group" id="mf-separator-field" style="display: none;">
+                <label class="form-label" for="mf-conflict-separator">Join the two values with:</label>
+                <input type="text" class="form-input" id="mf-conflict-separator" value=" | ">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="join-target-sheet">Target Sheet Name:</label>
                 <input type="text" class="form-input" id="join-target-sheet" placeholder="Joined_Data">
             </div>
 
@@ -226,7 +257,7 @@
             </div>
 
             <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="previewJoin()">
+                <button class="btn btn-secondary btn-full" onclick="runJoinPreview()">
                     <i class="material-icons">preview</i>
                     Preview Join
                 </button>
@@ -245,6 +276,15 @@
                     Execute Join
                 </button>
             </div>
+
+            <div class="form-group">
+                <label class="form-label">Undo</label>
+                <div class="mf-note">A join stores an undo point before it writes. If the target sheet already held data its values are written back; if the join created the sheet, undo removes it.</div>
+                <button class="btn btn-secondary btn-full" onclick="mfLoadUndo()">Refresh undo list</button>
+                <div id="mf-undo-list" class="mf-scroll"></div>
+                <div id="mf-undo-status"></div>
+            </div>
+
         </div>
 
         <!-- Consolidate Data Tab -->
@@ -273,7 +313,7 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Target Sheet Name:</label>
+                <label class="form-label" for="consolidate-target-sheet">Target Sheet Name:</label>
                 <input type="text" class="form-input" id="consolidate-target-sheet" placeholder="Consolidated_Data">
             </div>
 
@@ -292,10 +332,17 @@
             </div>
 
             <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="previewConsolidate()">
+                <button class="btn btn-secondary btn-full" onclick="runConsolidatePreview()">
                     <i class="material-icons">preview</i>
                     Preview Consolidation
                 </button>
+            </div>
+
+            <div id="consolidate-preview" class="hidden">
+                <div class="preview-container">
+                    <div class="preview-title">Consolidation Preview</div>
+                    <div id="consolidate-preview-content">Preview will appear here</div>
+                </div>
             </div>
 
             <div class="form-group">
@@ -309,18 +356,18 @@
         <!-- Import External Tab -->
         <div id="import-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">External Spreadsheet ID:</label>
+                <label class="form-label" for="external-spreadsheet-id">External Spreadsheet ID:</label>
                 <input type="text" class="form-input" id="external-spreadsheet-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms">
                 <div class="help-text">Copy the spreadsheet ID from the URL</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">External Sheet Name:</label>
+                <label class="form-label" for="external-sheet-name">External Sheet Name:</label>
                 <input type="text" class="form-input" id="external-sheet-name" placeholder="Sheet1">
             </div>
 
             <div class="form-group">
-                <label class="form-label">Target Sheet Name:</label>
+                <label class="form-label" for="import-target-sheet">Target Sheet Name:</label>
                 <input type="text" class="form-input" id="import-target-sheet" placeholder="Imported_Data">
             </div>
 
@@ -363,7 +410,7 @@
         <!-- Settings Tab -->
         <div id="settings-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">Max Preview Rows:</label>
+                <label class="form-label" for="max-preview-rows">Max Preview Rows:</label>
                 <input type="number" class="form-input" id="max-preview-rows" value="10" min="5" max="100">
             </div>
 
@@ -389,7 +436,7 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Max Merge History:</label>
+                <label class="form-label" for="max-merge-history">Max Merge History:</label>
                 <input type="number" class="form-input" id="max-merge-history" value="50" min="10" max="100">
             </div>
 
@@ -424,6 +471,8 @@
         let selectedConsolidateSheets = [];
         let currentJoinType = 'left';
         let allColumns = [];
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
         function switchTab(tabName) {
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
@@ -465,8 +514,8 @@
                 sheetItem.className = 'sheet-item';
                 sheetItem.onclick = () => toggleAppendSheet(sheet.name, sheetItem);
                 sheetItem.innerHTML = `
-                    <div class="sheet-name">${sheet.name}</div>
-                    <div class="sheet-info">${sheet.rowCount} rows, ${sheet.columnCount} columns</div>`;
+                    <div class="sheet-name">${escapeHtml(sheet.name)}</div>
+                    <div class="sheet-info">${escapeHtml(sheet.rowCount)} rows, ${escapeHtml(sheet.columnCount)} columns</div>`;
                 container.appendChild(sheetItem);
             });
         }
@@ -480,8 +529,8 @@
                 sheetItem.className = 'sheet-item';
                 sheetItem.onclick = () => toggleConsolidateSheet(sheet.name, sheetItem);
                 sheetItem.innerHTML = `
-                    <div class="sheet-name">${sheet.name}</div>
-                    <div class="sheet-info">${sheet.rowCount} rows, ${sheet.columnCount} columns</div>`;
+                    <div class="sheet-name">${escapeHtml(sheet.name)}</div>
+                    <div class="sheet-info">${escapeHtml(sheet.rowCount)} rows, ${escapeHtml(sheet.columnCount)} columns</div>`;
                 container.appendChild(sheetItem);
             });
         }
@@ -494,8 +543,8 @@
             rightSelect.innerHTML = '<option value="">Select sheet...</option>';
 
             availableSheets.forEach(sheet => {
-                leftSelect.innerHTML += `<option value="${sheet.name}">${sheet.name}</option>`;
-                rightSelect.innerHTML += `<option value="${sheet.name}">${sheet.name}</option>`;
+                leftSelect.innerHTML += `<option value="${escapeHtml(sheet.name)}">${escapeHtml(sheet.name)}</option>`;
+                rightSelect.innerHTML += `<option value="${escapeHtml(sheet.name)}">${escapeHtml(sheet.name)}</option>`;
             });
         }
 
@@ -587,7 +636,7 @@
                         keySelect.innerHTML = '<option value="">Select column...</option>';
                         
                         result.headers.forEach(header => {
-                            keySelect.innerHTML += `<option value="${header.name}">${header.name}</option>`;
+                            keySelect.innerHTML += `<option value="${escapeHtml(header.name)}">${escapeHtml(header.name)}</option>`;
                         });
                     }
                 })
@@ -601,22 +650,21 @@
             event.target.classList.add('active');
         }
 
-        function previewAppend() {
+        // Builds the appended table on the server and shows the rows it produced,
+        // without writing any of them.
+        function runAppendPreview() {
             if (selectedAppendSheets.length === 0) {
-                showMessage('Please select source sheets first', 'error');
+                showMessage('Choose the source sheets first', 'error');
                 return;
             }
 
-            const targetSheetName = document.getElementById('append-target-sheet').value.trim() || 'Merged_Data';
-            
-            showMessage('Preview functionality would show a sample of the merged data', 'success');
-            document.getElementById('append-preview').classList.remove('hidden');
-            document.getElementById('append-preview-content').innerHTML = `
-                <div><strong>Source Sheets:</strong> ${selectedAppendSheets.join(', ')}</div>
-                <div><strong>Target Sheet:</strong> ${targetSheetName}</div>
-                <div><strong>Include Headers:</strong> ${document.getElementById('append-include-headers').checked ? 'Yes' : 'No'}</div>
-                <div style="margin-top: 8px; font-size: 12px; color: #5f6368;">Preview data would be displayed here...</div>
-            `;
+            const config = mfAppendConfig();
+            showMessage('Building the appended table. Nothing is being written.', 'info');
+
+            google.script.run
+                .withSuccessHandler(mfOnAppendPreview)
+                .withFailureHandler(onError)
+                .previewAppend(config);
         }
 
         function executeAppend() {
@@ -631,13 +679,7 @@
                 return;
             }
 
-            const config = {
-                sourceSheets: selectedAppendSheets,
-                targetSheetName: targetSheetName,
-                includeHeaders: document.getElementById('append-include-headers').checked,
-                addSourceColumn: document.getElementById('append-add-source-column').checked,
-                clearTarget: document.getElementById('append-clear-target').checked
-            };
+            const config = mfAppendConfig();
 
             document.getElementById('append-execute-btn').disabled = true;
             document.getElementById('append-progress').classList.remove('hidden');
@@ -658,7 +700,8 @@
                     
                     if (result.success) {
                         displayMergeResult('Append', result);
-                        showMessage(`Successfully appended ${result.totalRowsAppended} rows to ${result.targetSheet}`, 'success');
+                        showMessage(result.message, 'success');
+                        mfLoadUndo();
                         
                         if (result.errors && result.errors.length > 0) {
                             showMessage(`Completed with ${result.errors.length} warnings`, 'warning');
@@ -676,25 +719,26 @@
                 .appendData(config);
         }
 
-        function previewJoin() {
-            const leftSheet = document.getElementById('join-left-sheet').value;
-            const rightSheet = document.getElementById('join-right-sheet').value;
-            const leftKey = document.getElementById('join-left-key').value;
-            const rightKey = document.getElementById('join-right-key').value;
+        // Runs the join on the server and shows the rows it produced, without
+        // writing any of them. Replaces a placeholder that only echoed the
+        // settings back and claimed a preview had happened.
+        function runJoinPreview() {
+            const config = mfJoinConfig();
 
-            if (!leftSheet || !rightSheet || !leftKey || !rightKey) {
-                showMessage('Please configure both sheets and key columns', 'error');
+            if (!config.leftSheet || !config.rightSheet || !config.leftKeyColumn || !config.rightKeyColumn) {
+                showMessage('Choose both sheets and both key columns first', 'error');
+                return;
+            }
+            if (!config.targetSheetName) {
+                showMessage('Enter a target sheet name so the preview can check what is already there', 'error');
                 return;
             }
 
-            showMessage('Preview functionality would show sample joined data', 'success');
-            document.getElementById('join-preview').classList.remove('hidden');
-            document.getElementById('join-preview-content').innerHTML = `
-                <div><strong>Left Sheet:</strong> ${leftSheet} (Key: ${leftKey})</div>
-                <div><strong>Right Sheet:</strong> ${rightSheet} (Key: ${rightKey})</div>
-                <div><strong>Join Type:</strong> ${currentJoinType.toUpperCase()}</div>
-                <div style="margin-top: 8px; font-size: 12px; color: #5f6368;">Preview data would be displayed here...</div>
-            `;
+            showMessage('Building the join. Nothing is being written.', 'info');
+            google.script.run
+                .withSuccessHandler(mfOnJoinPreview)
+                .withFailureHandler(onError)
+                .previewJoin(config);
         }
 
         function executeJoin() {
@@ -714,15 +758,7 @@
                 return;
             }
 
-            const config = {
-                leftSheet: leftSheet,
-                rightSheet: rightSheet,
-                leftKeyColumn: leftKey,
-                rightKeyColumn: rightKey,
-                joinType: currentJoinType,
-                targetSheetName: targetSheetName,
-                clearTarget: document.getElementById('join-clear-target').checked
-            };
+            const config = mfJoinConfig();
 
             document.getElementById('join-execute-btn').disabled = true;
 
@@ -732,9 +768,10 @@
                     
                     if (result.success) {
                         displayMergeResult('Join', result);
-                        showMessage(`Successfully joined data: ${result.matchedRows} rows created`, 'success');
+                        showMessage(result.message, 'success');
+                        mfLoadUndo();
                     } else {
-                        showMessage('Join failed: ' + result.error, 'error');
+                        showMessage(result.cancelled ? result.error : 'Join failed: ' + result.error, 'error');
                     }
                 })
                 .withFailureHandler((error) => {
@@ -744,21 +781,26 @@
                 .joinData(config);
         }
 
-        function previewConsolidate() {
+        // Runs the consolidation on the server and shows the grouped rows it
+        // produced, without writing any of them.
+        function runConsolidatePreview() {
             if (selectedConsolidateSheets.length === 0) {
-                showMessage('Please select source sheets first', 'error');
+                showMessage('Choose the source sheets first', 'error');
                 return;
             }
 
-            const groupColumns = Array.from(document.querySelectorAll('#consolidate-group-columns .column-item.selected')).map(el => el.textContent);
-            const numericColumns = Array.from(document.querySelectorAll('#consolidate-numeric-columns .column-item.selected')).map(el => el.textContent);
-
-            if (numericColumns.length === 0) {
-                showMessage('Please select at least one numeric column to aggregate', 'error');
+            const config = mfConsolidateConfig();
+            if (config.numericColumns.length === 0) {
+                showMessage('Choose at least one numeric column to aggregate', 'error');
                 return;
             }
 
-            showMessage('Preview functionality would show consolidated data sample', 'success');
+            showMessage('Building the consolidation. Nothing is being written.', 'info');
+
+            google.script.run
+                .withSuccessHandler(mfOnConsolidatePreview)
+                .withFailureHandler(onError)
+                .previewConsolidate(config);
         }
 
         function executeConsolidate() {
@@ -781,20 +823,14 @@
                 return;
             }
 
-            const config = {
-                sourceSheets: selectedConsolidateSheets,
-                targetSheetName: targetSheetName,
-                groupColumns: groupColumns,
-                numericColumns: numericColumns,
-                includeAverages: document.getElementById('consolidate-include-averages').checked,
-                clearTarget: document.getElementById('consolidate-clear-target').checked
-            };
+            const config = mfConsolidateConfig();
 
             google.script.run
                 .withSuccessHandler((result) => {
                     if (result.success) {
                         displayMergeResult('Consolidate', result);
-                        showMessage(`Successfully consolidated data: ${result.consolidatedRows} rows created`, 'success');
+                        showMessage(result.message, 'success');
+                        mfLoadUndo();
                     } else {
                         showMessage('Consolidation failed: ' + result.error, 'error');
                     }
@@ -892,12 +928,12 @@
                         <div class="history-header">
                             <div class="history-operation">
                                 <span class="status-indicator ${statusClass}"></span>
-                                ${entry.operation}
+                                ${escapeHtml(entry.operation)}
                             </div>
-                            <div class="history-timestamp">${timestamp}</div>
+                            <div class="history-timestamp">${escapeHtml(timestamp)}</div>
                         </div>
                         <div class="history-details">
-                            ${getOperationSummary(entry.operation, entry.results)}
+                            ${escapeHtml(getOperationSummary(entry.operation, entry.results))}
                         </div>
                     </div>`;
             });
@@ -925,21 +961,21 @@
             let content = `<strong>${operation} Operation Complete</strong><br>`;
             
             if (operation === 'Append') {
-                content += `• Target Sheet: ${result.targetSheet}<br>`;
-                content += `• Rows Added: ${result.totalRowsAppended}<br>`;
-                content += `• Source Sheets: ${result.sourceSheets.map(s => s.name).join(', ')}`;
+                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
+                content += `• Rows Added: ${escapeHtml(result.totalRowsAppended)}<br>`;
+                content += `• Source Sheets: ${escapeHtml(result.sourceSheets.map(s => s.name).join(', '))}`;
             } else if (operation === 'Join') {
-                content += `• Target Sheet: ${result.targetSheet}<br>`;
-                content += `• Join Type: ${result.joinType.toUpperCase()}<br>`;
-                content += `• Resulting Rows: ${result.matchedRows}`;
+                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
+                content += `• Join Type: ${escapeHtml(result.joinType.toUpperCase())}<br>`;
+                content += `• Resulting Rows: ${escapeHtml(result.matchedRows)}`;
             } else if (operation === 'Consolidate') {
-                content += `• Target Sheet: ${result.targetSheet}<br>`;
-                content += `• Consolidated Rows: ${result.consolidatedRows}<br>`;
-                content += `• Source Sheets: ${result.sourceSheets.join(', ')}`;
+                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
+                content += `• Consolidated Rows: ${escapeHtml(result.consolidatedRows)}<br>`;
+                content += `• Source Sheets: ${escapeHtml(result.sourceSheets.join(', '))}`;
             } else if (operation === 'Import') {
-                content += `• Target Sheet: ${result.targetSheet}<br>`;
-                content += `• Rows Imported: ${result.rowsImported}<br>`;
-                content += `• Source: ${result.externalSpreadsheet}`;
+                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
+                content += `• Rows Imported: ${escapeHtml(result.rowsImported)}<br>`;
+                content += `• Source: ${escapeHtml(result.externalSpreadsheet)}`;
             }
             
             summaryContent.innerHTML = content;
@@ -996,7 +1032,7 @@
         }
 
         function showMessage(message, type) {
-            document.getElementById('status-message').innerHTML = `<div class="${type}">${message}</div>`;
+            document.getElementById('status-message').innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
             setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
         }
 
@@ -1008,6 +1044,210 @@
             loadAvailableSheets();
             loadSettings();
         });
+    </script>
+
+    <script>
+        // Real join preview, conflict rules and undo.
+        // Server values are escaped with the page's escapeHtml helper.
+        // Config builders shared by preview and execute, so what was previewed
+        // cannot drift from what is written.
+        function mfAppendConfig() {
+            return {
+                sourceSheets: selectedAppendSheets,
+                targetSheetName: document.getElementById('append-target-sheet').value.trim(),
+                includeHeaders: document.getElementById('append-include-headers').checked,
+                addSourceColumn: document.getElementById('append-add-source-column').checked,
+                clearTarget: document.getElementById('append-clear-target').checked
+            };
+        }
+
+        function mfConsolidateConfig() {
+            return {
+                sourceSheets: selectedConsolidateSheets,
+                targetSheetName: document.getElementById('consolidate-target-sheet').value.trim(),
+                groupColumns: Array.from(document.querySelectorAll('#consolidate-group-columns .column-item.selected')).map(function (el) { return el.textContent; }),
+                numericColumns: Array.from(document.querySelectorAll('#consolidate-numeric-columns .column-item.selected')).map(function (el) { return el.textContent; }),
+                includeAverages: document.getElementById('consolidate-include-averages').checked,
+                clearTarget: document.getElementById('consolidate-clear-target').checked
+            };
+        }
+
+        function mfRenderSample(sample, headerRow) {
+            var html = '';
+            if (headerRow) {
+                html += '<div class="mf-row"><strong>' + escapeHtml(headerRow.join('  |  ')) + '</strong></div>';
+            }
+            html += '<div class="mf-scroll">';
+            for (var i = 0; i < sample.length; i++) {
+                html += '<div class="mf-row">' + escapeHtml(sample[i].join('  |  ')) + '</div>';
+            }
+            return html + '</div>';
+        }
+
+        function mfOnAppendPreview(result) {
+            var box = document.getElementById('append-preview-content');
+            document.getElementById('append-preview').classList.remove('hidden');
+
+            if (!result || !result.success) {
+                box.innerHTML = '<div class="mf-status mf-bad">' +
+                    escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
+                return;
+            }
+
+            var html = '<div class="mf-stat"><span>Rows out</span><span>' + escapeHtml(String(result.rowCount)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Columns out</span><span>' + escapeHtml(String(result.columnCount)) + '</span></div>';
+            for (var i = 0; i < result.perSheet.length; i++) {
+                html += '<div class="mf-stat"><span>' + escapeHtml(result.perSheet[i].name) + '</span><span>' +
+                    escapeHtml(String(result.perSheet[i].rows)) + '</span></div>';
+            }
+            if (result.headerFrom) {
+                html += '<div class="mf-note">The header row is taken from ' + escapeHtml(result.headerFrom) + '.</div>';
+            }
+            for (var e = 0; e < result.errors.length; e++) {
+                html += '<div class="mf-note">' + escapeHtml(result.errors[e]) + '</div>';
+            }
+            if (result.targetExistingRows > 0) {
+                html += '<div class="mf-note">The target sheet ' + escapeHtml(result.targetSheetName) + ' already holds ' +
+                    escapeHtml(String(result.targetExistingRows)) + ' row(s). You will be asked to confirm before they are touched.</div>';
+            }
+            html += mfRenderSample(result.sample, null);
+            if (result.truncated) {
+                html += '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s).</div>';
+            }
+            html += '<div class="mf-status mf-info">Preview only. Nothing has been written.</div>';
+            box.innerHTML = html;
+        }
+
+        function mfOnConsolidatePreview(result) {
+            var box = document.getElementById('consolidate-preview-content');
+            document.getElementById('consolidate-preview').classList.remove('hidden');
+
+            if (!result || !result.success) {
+                box.innerHTML = '<div class="mf-status mf-bad">' +
+                    escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
+                return;
+            }
+
+            var html = '<div class="mf-stat"><span>Groups</span><span>' + escapeHtml(String(result.groups)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Rows out</span><span>' + escapeHtml(String(result.rowCount)) + '</span></div>';
+            if (result.targetExistingRows > 0) {
+                html += '<div class="mf-note">The target sheet ' + escapeHtml(result.targetSheetName) + ' already holds ' +
+                    escapeHtml(String(result.targetExistingRows)) + ' row(s). You will be asked to confirm before they are replaced.</div>';
+            }
+            html += mfRenderSample(result.sample, result.columns);
+            if (result.truncated) {
+                html += '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s).</div>';
+            }
+            html += '<div class="mf-status mf-info">Preview only. Nothing has been written.</div>';
+            box.innerHTML = html;
+        }
+
+        function mfToggleSeparator() {
+            var rule = document.getElementById('mf-conflict-rule').value;
+            document.getElementById('mf-separator-field').style.display = rule === 'concat' ? 'block' : 'none';
+        }
+
+        function mfJoinConfig() {
+            return {
+                leftSheet: document.getElementById('join-left-sheet').value,
+                rightSheet: document.getElementById('join-right-sheet').value,
+                leftKeyColumn: document.getElementById('join-left-key').value,
+                rightKeyColumn: document.getElementById('join-right-key').value,
+                joinType: currentJoinType,
+                conflictRule: document.getElementById('mf-conflict-rule').value,
+                conflictSeparator: document.getElementById('mf-conflict-separator').value,
+                targetSheetName: document.getElementById('join-target-sheet').value.trim(),
+                clearTarget: document.getElementById('join-clear-target').checked
+            };
+        }
+
+        function mfOnJoinPreview(result) {
+            var box = document.getElementById('join-preview-content');
+            document.getElementById('join-preview').classList.remove('hidden');
+
+            if (!result || !result.success) {
+                box.innerHTML = '<div class="mf-status mf-bad">' +
+                    escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
+                return;
+            }
+
+            var stats = result.stats;
+            var html = '';
+            html += '<div class="mf-stat"><span>Join type</span><span>' + escapeHtml(result.joinType) + '</span></div>';
+            html += '<div class="mf-stat"><span>Rows out</span><span>' + escapeHtml(String(result.rowCount)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Columns out</span><span>' + escapeHtml(String(result.columnCount)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Matched pairs</span><span>' + escapeHtml(String(stats.matchedPairs)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Left rows with no match</span><span>' + escapeHtml(String(stats.leftUnmatched)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Right rows with no match</span><span>' + escapeHtml(String(stats.rightUnmatched)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Shared column names</span><span>' + escapeHtml(String(result.sharedColumns)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Value conflicts</span><span>' + escapeHtml(String(stats.conflicts)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Repeated keys on the right</span><span>' + escapeHtml(String(stats.rightDuplicateKeys)) + '</span></div>';
+
+            if (result.targetExistingRows > 0) {
+                html += '<div class="mf-note">"' + escapeHtml(result.targetSheetName) + '" already holds ' +
+                    escapeHtml(String(result.targetExistingRows)) + ' row(s). You will be asked to confirm before they are replaced.</div>';
+            }
+            if (stats.truncated) {
+                html += '<div class="mf-note">The join hit the row ceiling and was cut short. Narrow the data before running it.</div>';
+            }
+
+            html += '<div class="mf-row"><strong>' + escapeHtml(result.headers.join('  |  ')) + '</strong></div>';
+            html += '<div class="mf-scroll">';
+            for (var i = 0; i < result.sample.length; i++) {
+                html += '<div class="mf-row">' + escapeHtml(result.sample[i].join('  |  ')) + '</div>';
+            }
+            html += '</div>';
+            if (result.truncated) {
+                html += '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s) of ' +
+                    escapeHtml(String(result.rowCount)) + '.</div>';
+            }
+            html += '<div class="mf-status mf-info">Preview only. Nothing has been written.</div>';
+
+            box.innerHTML = html;
+        }
+
+        function mfLoadUndo() {
+            google.script.run.withSuccessHandler(mfOnUndoHistory).withFailureHandler(onError).getUndoHistory();
+        }
+
+        function mfOnUndoHistory(result) {
+            var box = document.getElementById('mf-undo-list');
+            if (!box) return;
+            if (!result || !result.success) { box.innerHTML = '<div class="mf-note">Could not read the undo history.</div>'; return; }
+            if (!result.snapshots.length) { box.innerHTML = '<div class="mf-note">No undo points have been stored yet.</div>'; return; }
+            var html = '';
+            for (var i = 0; i < result.snapshots.length; i++) {
+                var snap = result.snapshots[i];
+                html += '<div class="mf-row">' + escapeHtml(snap.label) + ' &middot; ' + escapeHtml(snap.sheets.join(', ')) +
+                    ' &middot; ' + escapeHtml(snap.created) +
+                    (snap.restored ? '<br>Already restored.'
+                        : '<br><button class="btn btn-secondary" onclick="mfUndoOne(this)" data-snapshot="' + escapeHtml(snap.id) + '">Undo this</button>') +
+                    '</div>';
+            }
+            box.innerHTML = html;
+        }
+
+        function mfUndoOne(button) {
+            google.script.run.withSuccessHandler(mfOnUndone).withFailureHandler(onError)
+                .undoSnapshot(button.getAttribute('data-snapshot'));
+        }
+
+        function mfOnUndone(result) {
+            var box = document.getElementById('mf-undo-status');
+            if (!box) return;
+            if (!result || !result.success) {
+                box.innerHTML = '<div class="mf-status mf-bad">' + escapeHtml(result ? (result.error || 'Undo failed.') : 'Undo failed.') + '</div>';
+                return;
+            }
+            box.innerHTML = '<div class="mf-status mf-ok">' + escapeHtml(result.message || 'Restored.') + '</div>';
+            mfLoadUndo();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', mfLoadUndo);
+        } else {
+            mfLoadUndo();
+        }
     </script>
 </body>
 </html>
