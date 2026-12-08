@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>MergeFlow Help</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Google Sans', Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        .container { padding: 14px 20px 20px; max-width: 620px; margin: 0 auto; }
+        h2 { font-size: 14px; font-weight: 500; color: #1a73e8; margin: 16px 0 6px; }
+        p, li { font-size: 13px; }
+        ol, ul { padding-left: 20px; margin: 4px 0; }
+        li { margin: 3px 0; }
+        .help-text { font-size: 12px; color: #5f6368; margin-top: 14px; }
+        .btn { margin-top: 14px; padding: 8px 16px; border-radius: 4px; font: inherit; font-weight: 500; cursor: pointer; background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p>MergeFlow combines data from several sheets, or from another spreadsheet, into a target sheet. Open it with <strong>Extensions &gt; MergeFlow &gt; Open Merge Center</strong>. Every operation has a <strong>Preview</strong> that shows the first rows of the result before anything is written. Your source sheets are never changed.</p>
+
+        <h2>Append: stack sheets on top of each other</h2>
+        <ol>
+            <li>Click the sheets to append, in the order you want them (click again to remove one).</li>
+            <li>Enter the target sheet's name. It is created when it does not exist, and it cannot be one of the sheets you append.</li>
+            <li>With <strong>Row 1 has column names</strong>, columns are matched by name (not case-sensitive), so the sheets may order their columns differently. A column only some sheets have is added on the right and left blank for the others. Without it, rows are copied as they are.</li>
+            <li>Optionally add a <strong>Source Sheet</strong> column, skip empty rows, and choose whether to replace what is in the target sheet or add the rows below it (new columns are then added to its header row).</li>
+        </ol>
+
+        <h2>Join: look up columns from another sheet</h2>
+        <ol>
+            <li>Choose the <strong>left sheet</strong> and its key column (for example Orders and Customer ID), then the <strong>right sheet</strong> and its key column (for example Customers and ID).</li>
+            <li>Choose the join type: <strong>Left</strong> keeps every row of the left sheet; <strong>Right</strong> keeps every row of the right sheet; <strong>Inner</strong> keeps only rows whose key is in both; <strong>Full</strong> keeps every row of both. A right row with no match keeps its key in the left key column.</li>
+            <li>Pick the columns to bring from the right sheet (all by default).</li>
+            <li>When both sheets have a column with the same name and both rows hold a different value, the conflict rule decides: keep the left value, the right value, whichever is filled in, both joined by a separator, or both in two columns ("Name (left)" and "Name (right)").</li>
+            <li>When a key appears more than once on the right, every match gets its own row; for left and inner joins you can use the first match only, as VLOOKUP does.</li>
+            <li>Keys match without regard to case and extra spaces unless you tick <strong>Keys must match exactly</strong>. The number 1001 matches the text "1001"; blank keys never match. A join is limited to 50,000 result rows.</li>
+        </ol>
+
+        <h2>Consolidate: group and summarize</h2>
+        <ol>
+            <li>Choose one or more sheets with the same column names in row 1.</li>
+            <li>Choose the columns to <strong>group by</strong> (for example Region) and the <strong>numeric columns</strong> to aggregate (for example Sales). With no group column you get one total row.</li>
+            <li>Tick the calculations: sum, average, count of numbers, minimum and maximum. A <strong>Rows</strong> column always counts the rows of each group.</li>
+            <li>Text, dates and TRUE/FALSE in numeric columns are not counted (the preview says how many); numbers stored as text, such as "12.5", are. Groups are sorted: numbers first, then text from A to Z, blanks last.</li>
+        </ol>
+
+        <h2>Import: copy a sheet from another spreadsheet</h2>
+        <ol>
+            <li>Paste the link (or the ID) of a spreadsheet your Google account can open and click <strong>Load sheets</strong>.</li>
+            <li>Choose the sheet to import and the target sheet, then replace what is in the target sheet or add below it.</li>
+            <li>Only the values are copied, once (formulas become their results). MergeFlow only reads the other spreadsheet. Use Sheets' IMPORTRANGE function if you need a live link.</li>
+        </ol>
+
+        <h2>Confirmation, undo and history</h2>
+        <ul>
+            <li>Before a merge changes a sheet that already holds data, MergeFlow asks you to confirm, naming the sheet and its number of rows.</li>
+            <li>Every merge stores an undo point. Use <strong>Undo this merge</strong> after it finishes, the list in the <strong>History</strong> tab, or <strong>Extensions &gt; MergeFlow &gt; Undo Last Merge</strong>. Undo gives the target sheet back its earlier contents (values and formulas) and removes a sheet the merge created; formatting is not part of an undo point. The last 10 undo points are kept in a hidden sheet named "__MergeFlow_Undo".</li>
+            <li>The <strong>History</strong> tab lists the merges done in this spreadsheet: when, by whom, and the result or the error.</li>
+            <li><strong>Settings</strong>: how many rows a preview shows, how many history entries are kept, the defaults of the Append and Import options, and whether Import may open other spreadsheets.</li>
+        </ul>
+
+        <h2>Good to know</h2>
+        <ul>
+            <li>Results are values, made at that moment; run the merge again when the sources change.</li>
+            <li>Text that looks like a number, date or formula in the source (for example "00123" or "=A1") stays text in the result.</li>
+            <li>Very large merges can hit Apps Script's 6-minute limit. Merge in parts if that happens.</li>
+            <li>"MergeFlow is busy" means another merge in this spreadsheet is still running; try again in a moment.</li>
+        </ul>
+
+        <p class="help-text">MergeFlow <?= version ?> by Isreal Oyarinde. Source code, issues and privacy: github.com/Primus-Izzy/MergeFlow</p>
+        <button type="button" class="btn" onclick="google.script.host.close()">Close</button>
+    </div>
+</body>
+</html>

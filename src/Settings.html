@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <title>MergeFlow Settings</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Google Sans', Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        .container { padding: 14px 18px; }
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-weight: 500; margin-bottom: 4px; font-size: 13px; color: #3c4043; }
+        .form-input { width: 100%; padding: 7px 10px; border: 1px solid #dadce0; border-radius: 4px; font: inherit; }
+        .form-input:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .check { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+        .check input { margin-top: 3px; }
+        .help-text { font-size: 12px; color: #5f6368; margin-top: 3px; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; font: inherit; font-weight: 500; cursor: pointer; }
+        .btn-success { background-color: #34a853; color: white; }
+        .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn.confirm { background-color: #ea4335; color: white; border-color: #ea4335; }
+        .message { padding: 8px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .success { background-color: #e6f4ea; color: #137333; }
+        .error { background-color: #fce8e6; color: #d93025; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="status-message" aria-live="polite"></div>
+        <p class="help-text" style="margin: 0 0 14px;">These settings apply to this spreadsheet, for everyone who uses MergeFlow in it.</p>
+
+        <div class="row">
+            <div class="form-group">
+                <label class="form-label" for="max-preview-rows">Max Preview Rows</label>
+                <input type="number" class="form-input" id="max-preview-rows" min="5" max="100" step="1">
+                <div class="help-text">5 to 100 rows shown by each preview.</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="max-merge-history">Max Merge History</label>
+                <input type="number" class="form-input" id="max-merge-history" min="10" max="100" step="1">
+                <div class="help-text">10 to 100 entries; older ones are deleted.</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <span class="form-label">Defaults when the Merge Center opens</span>
+            <label class="check"><input type="checkbox" id="default-include-headers"> Row 1 has column names (Append and Import)</label>
+            <label class="check"><input type="checkbox" id="default-clear-target"> Replace what is in the target sheet instead of adding below it (Append and Import)</label>
+            <div class="help-text">Join and Consolidate always replace their target sheet. Reopen the Merge Center to use new defaults.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="check"><input type="checkbox" id="enable-cross-spreadsheet"> Enable cross-spreadsheet merge (the Import tab)</label>
+            <div class="help-text">When off, MergeFlow does not open other spreadsheets from this one.</div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-success" id="save-btn" onclick="saveSettings()">Save Settings</button>
+            <button type="button" class="btn btn-secondary" id="reset-btn" onclick="resetSettings(this)">Reset to Defaults</button>
+            <button type="button" class="btn btn-secondary" onclick="google.script.host.close()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        var DEFAULTS = { maxPreviewRows: 10, defaultIncludeHeaders: true, defaultClearTarget: true, enableCrossSpreadsheetMerge: true, maxMergeHistory: 50 };
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        function byId(id) { return document.getElementById(id); }
+
+        function showMessage(message, type) {
+            byId('status-message').innerHTML = message ? '<div class="message ' + escapeHtml(type) + '">' + escapeHtml(message) + '</div>' : '';
+        }
+
+        function onError(error) {
+            byId('save-btn').disabled = false;
+            showMessage('Error: ' + String((error && error.message) || error), 'error');
+        }
+
+        function renderSettings(settings) {
+            byId('max-preview-rows').value = String(settings.maxPreviewRows);
+            byId('max-merge-history').value = String(settings.maxMergeHistory);
+            byId('default-include-headers').checked = settings.defaultIncludeHeaders;
+            byId('default-clear-target').checked = settings.defaultClearTarget;
+            byId('enable-cross-spreadsheet').checked = settings.enableCrossSpreadsheetMerge;
+        }
+
+        function loadSettings() {
+            google.script.run.withSuccessHandler(renderSettings).withFailureHandler(onError).getMergeFlowSettings();
+        }
+
+        function saveSettings() {
+            var settings = {
+                maxPreviewRows: Number(byId('max-preview-rows').value),
+                defaultIncludeHeaders: byId('default-include-headers').checked,
+                defaultClearTarget: byId('default-clear-target').checked,
+                enableCrossSpreadsheetMerge: byId('enable-cross-spreadsheet').checked,
+                maxMergeHistory: Number(byId('max-merge-history').value)
+            };
+            byId('save-btn').disabled = true;
+            showMessage('');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    byId('save-btn').disabled = false;
+                    if (result && result.success) {
+                        renderSettings(result.settings);
+                        showMessage(result.message, 'success');
+                    } else {
+                        showMessage('Settings save failed: ' + (result ? result.error : 'no answer'), 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .saveMergeFlowSettings(settings);
+        }
+
+        function resetSettings(button) {
+            if (button.getAttribute('data-armed') !== 'true') {
+                button.setAttribute('data-armed', 'true');
+                button.textContent = 'Click again to reset';
+                button.classList.add('confirm');
+                setTimeout(function () {
+                    button.removeAttribute('data-armed');
+                    button.textContent = 'Reset to Defaults';
+                    button.classList.remove('confirm');
+                }, 6000);
+                return;
+            }
+            button.removeAttribute('data-armed');
+            button.textContent = 'Reset to Defaults';
+            button.classList.remove('confirm');
+            renderSettings(DEFAULTS);
+            saveSettings();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadSettings);
+    </script>
+</body>
+</html>

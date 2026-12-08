@@ -5,180 +5,157 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MergeFlow - Data Merge Center</title>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Google Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
-        .container { padding: 16px; max-width: 100%; }
-        .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e8eaed; }
-        .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
+        body { font-family: 'Google Sans', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        .container { padding: 12px 14px 18px; max-width: 100%; }
+        .header { text-align: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e8eaed; }
+        .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 2px; }
         .header p { font-size: 12px; color: #5f6368; }
-        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; overflow-x: auto; }
-        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 11px; white-space: nowrap; min-width: 70px; }
+        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 14px; }
+        .tab { flex: 1; padding: 10px 2px; text-align: center; cursor: pointer; border: none; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 500; font-size: 11px; color: #3c4043; white-space: nowrap; transition: all 0.2s; }
         .tab:hover { background-color: #f8f9fa; }
         .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .form-group { margin-bottom: 16px; }
+        .form-group { margin-bottom: 14px; }
         .form-label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; color: #3c4043; }
-        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; font-family: inherit; }
-        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
-        .form-textarea { resize: vertical; min-height: 80px; }
-        .input-group { display: flex; gap: 8px; }
-        .input-group .form-input { flex: 1; }
-        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .form-input, .form-select { width: 100%; padding: 8px 10px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; font-family: inherit; background: #ffffff; }
+        .form-input:focus, .form-select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
+        .check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; margin-bottom: 8px; cursor: pointer; }
+        .check input { margin-top: 3px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
         .btn-primary { background-color: #1a73e8; color: white; }
         .btn-primary:hover { background-color: #1557b0; }
         .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
         .btn-secondary:hover { background-color: #e8f0fe; }
         .btn-success { background-color: #34a853; color: white; }
         .btn-success:hover { background-color: #2d9643; }
-        .btn-warning { background-color: #fbbc04; color: #202124; }
-        .btn-warning:hover { background-color: #f9ab00; }
-        .btn-danger { background-color: #ea4335; color: white; }
-        .btn-danger:hover { background-color: #d33b2c; }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn.confirm { background-color: #ea4335; color: white; border-color: #ea4335; }
         .btn-full { width: 100%; justify-content: center; }
         .btn-small { padding: 6px 12px; font-size: 12px; }
-        .sheet-selector { border: 1px solid #e8eaed; border-radius: 6px; max-height: 200px; overflow-y: auto; margin-bottom: 12px; }
-        .sheet-item { padding: 8px 12px; cursor: pointer; transition: all 0.2s; border-bottom: 1px solid #f0f0f0; }
+        .sheet-selector { border: 1px solid #e8eaed; border-radius: 6px; max-height: 200px; overflow-y: auto; margin-bottom: 6px; }
+        .sheet-item { display: block; width: 100%; text-align: left; padding: 8px 12px; cursor: pointer; transition: all 0.2s; border: none; border-bottom: 1px solid #f0f0f0; background: #ffffff; font: inherit; color: inherit; }
         .sheet-item:hover { background-color: #f8f9fa; }
         .sheet-item:last-child { border-bottom: none; }
         .sheet-item.selected { background-color: #e8f0fe; border-left: 4px solid #1a73e8; }
-        .sheet-name { font-weight: 500; margin-bottom: 2px; }
+        .sheet-name { font-weight: 500; margin-bottom: 2px; word-break: break-word; }
         .sheet-info { font-size: 12px; color: #5f6368; }
-        .preview-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
-        .preview-table th, .preview-table td { border: 1px solid #e8eaed; padding: 6px 8px; text-align: left; }
-        .preview-table th { background-color: #f8f9fa; font-weight: 500; }
-        .preview-table td { max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .preview-container { background-color: #f8f9fa; border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 16px; max-height: 300px; overflow: auto; }
+        .preview-container { background-color: #f8f9fa; border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 16px; max-height: 340px; overflow: auto; }
         .preview-title { font-weight: 500; margin-bottom: 8px; color: #3c4043; }
-        .join-config { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-        .join-sheet { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; }
+        .join-config { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .join-sheet { border: 1px solid #e8eaed; border-radius: 6px; padding: 10px 8px; min-width: 0; }
+        .join-sheet .form-group { margin-bottom: 8px; }
         .join-sheet-title { font-weight: 500; margin-bottom: 8px; text-align: center; color: #1a73e8; }
-        .join-options { text-align: center; margin: 16px 0; }
+        .join-options { text-align: center; margin: 12px 0; }
         .join-type { display: inline-flex; border: 1px solid #dadce0; border-radius: 4px; overflow: hidden; }
-        .join-type-option { padding: 6px 12px; cursor: pointer; background-color: #ffffff; border: none; font-size: 12px; transition: all 0.2s; }
+        .join-type-option { padding: 6px 12px; cursor: pointer; background-color: #ffffff; border: none; font: inherit; font-size: 12px; transition: all 0.2s; }
         .join-type-option.active { background-color: #1a73e8; color: white; }
         .join-type-option:hover:not(.active) { background-color: #f0f0f0; }
-        .consolidate-config { margin-bottom: 16px; }
-        .column-selector { border: 1px solid #e8eaed; border-radius: 4px; padding: 8px; max-height: 150px; overflow-y: auto; }
-        .column-item { padding: 4px 8px; cursor: pointer; transition: all 0.2s; border-radius: 4px; margin-bottom: 2px; }
+        .column-selector { border: 1px solid #e8eaed; border-radius: 4px; padding: 6px; max-height: 150px; overflow-y: auto; }
+        .column-item { display: inline-block; margin: 2px; padding: 4px 9px; cursor: pointer; transition: all 0.2s; border: 1px solid #dadce0; border-radius: 12px; background: #ffffff; font: inherit; font-size: 12px; color: #3c4043; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .column-item:hover { background-color: #f0f0f0; }
-        .column-item.selected { background-color: #e8f0fe; color: #1a73e8; }
-        .history-item { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; }
-        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .column-item.selected { background-color: #e8f0fe; color: #1a73e8; border-color: #1a73e8; }
+        .history-item { border: 1px solid #e8eaed; border-radius: 6px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
         .history-operation { font-weight: 500; color: #1a73e8; }
-        .history-timestamp { font-size: 12px; color: #5f6368; }
-        .history-details { font-size: 12px; color: #5f6368; }
-        .status-indicator { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+        .history-timestamp { font-size: 12px; color: #5f6368; white-space: nowrap; }
+        .history-details { font-size: 12px; color: #3c4043; word-break: break-word; }
+        .history-user { font-size: 11px; color: #5f6368; }
+        .status-indicator { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
         .status-success { background-color: #34a853; }
         .status-error { background-color: #ea4335; }
-        .progress-bar { width: 100%; height: 6px; background-color: #e8eaed; border-radius: 3px; overflow: hidden; margin: 8px 0; }
-        .progress-fill { height: 100%; background-color: #1a73e8; transition: width 0.3s ease; }
         .merge-summary { background-color: #e6f4ea; border-left: 4px solid #34a853; padding: 12px; border-radius: 0 6px 6px 0; margin-bottom: 16px; }
-        .summary-title { font-weight: 500; margin-bottom: 8px; }
-        .summary-stats { font-size: 12px; line-height: 1.4; }
+        .summary-title { font-weight: 500; margin-bottom: 6px; }
+        .summary-stats { font-size: 12px; line-height: 1.5; word-break: break-word; }
+        .section-title { font-weight: 500; font-size: 13px; color: #3c4043; margin: 4px 0 6px; }
         .hidden { display: none !important; }
-        .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
-        .error { background-color: #fce8e6; color: #d93025; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
-        .warning { background-color: #fef7e0; color: #ea8600; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .message { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; word-break: break-word; }
+        .message span { flex: 1; }
+        .message-close { background: none; border: none; font-size: 16px; line-height: 1; cursor: pointer; color: inherit; }
+        .success { background-color: #e6f4ea; color: #137333; }
+        .error { background-color: #fce8e6; color: #d93025; }
+        .warning { background-color: #fef7e0; color: #b06000; }
+        .info { background-color: #e8f0fe; color: #1967d2; }
         .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
-        .loading { text-align: center; padding: 20px; color: #5f6368; }
+        .loading { text-align: center; padding: 14px; color: #5f6368; font-size: 12px; }
+        .footer-links { margin-top: 16px; font-size: 12px; color: #5f6368; text-align: center; }
+        .footer-links a { color: #1a73e8; text-decoration: none; }
     </style>
 
     <style>
-        /* Conflict rules, real join preview and undo — 300px safe */
+        /* Conflict rules, real previews and undo — 300px safe */
         .mf-note { font-size: 12px; color: #5f6368; line-height: 1.4; margin: 6px 0 10px; }
         .mf-row { border-bottom: 1px solid #eee; padding: 5px 0; font-size: 12px; word-break: break-word; }
         .mf-scroll { max-height: 220px; overflow-y: auto; overflow-x: hidden; }
         .mf-stat { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; }
-        .mf-stat span:last-child { font-weight: 600; color: #1a73e8; }
+        .mf-stat span:first-child { word-break: break-word; }
+        .mf-stat span:last-child { font-weight: 600; color: #1a73e8; text-align: right; word-break: break-word; }
         .mf-status { padding: 8px; border-radius: 4px; margin-top: 8px; font-size: 12px; line-height: 1.4; }
         .mf-ok { background: #e6f4ea; color: #137333; }
         .mf-bad { background: #fce8e6; color: #b3261e; }
         .mf-info { background: #e8f0fe; color: #1967d2; }
+        .mf-warn { background: #fef7e0; color: #b06000; }
     </style>
 </head>
-<body>
+<body data-initial-tab="<?= initialTab ?>">
     <div class="container">
         <div class="header">
-            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">merge_type</i>MergeFlow</h1>
+            <h1>MergeFlow</h1>
             <p>Data Merge and Consolidation Center</p>
         </div>
 
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('append')">Append</div>
-            <div class="tab" onclick="switchTab('join')">Join</div>
-            <div class="tab" onclick="switchTab('consolidate')">Consolidate</div>
-            <div class="tab" onclick="switchTab('import')">Import</div>
-            <div class="tab" onclick="switchTab('history')">History</div>
-            <div class="tab" onclick="switchTab('settings')">Settings</div>
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab active" role="tab" data-tab="append" onclick="switchTab('append')">Append</button>
+            <button type="button" class="tab" role="tab" data-tab="join" onclick="switchTab('join')">Join</button>
+            <button type="button" class="tab" role="tab" data-tab="consolidate" onclick="switchTab('consolidate')">Consolidate</button>
+            <button type="button" class="tab" role="tab" data-tab="import" onclick="switchTab('import')">Import</button>
+            <button type="button" class="tab" role="tab" data-tab="history" onclick="switchTab('history')">History</button>
+        </div>
+
+        <div id="status-message" aria-live="polite"></div>
+
+        <div id="merge-result" class="hidden">
+            <div class="merge-summary">
+                <div class="summary-title" id="merge-summary-title">Merge Complete</div>
+                <div class="summary-stats" id="merge-summary-content"></div>
+            </div>
         </div>
 
         <!-- Append Data Tab -->
         <div id="append-tab" class="tab-content active">
             <div class="form-group">
-                <label class="form-label">Source Sheets:</label>
+                <label class="form-label">Source Sheets (in the order you pick them):</label>
                 <div class="sheet-selector" id="append-source-sheets">
                     <div class="loading">Loading sheets...</div>
                 </div>
-                <div class="help-text">Select multiple sheets to combine their data</div>
+                <div class="help-text">Click the sheets to combine; click again to remove one.</div>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="append-target-sheet">Target Sheet Name:</label>
-                <input type="text" class="form-input" id="append-target-sheet" placeholder="Merged_Data">
+                <input type="text" class="form-input" id="append-target-sheet" maxlength="100" placeholder="Merged_Data" oninput="clearPreview('append')">
             </div>
 
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="append-include-headers" checked>
-                    Include headers from first sheet
-                </label>
-            </div>
+            <label class="check"><input type="checkbox" id="append-include-headers" checked onchange="clearPreview('append')"> Row 1 of each sheet has column names (columns are matched by name)</label>
+            <label class="check"><input type="checkbox" id="append-add-source-column" onchange="clearPreview('append')"> Add a "Source Sheet" column</label>
+            <label class="check"><input type="checkbox" id="append-skip-empty" checked onchange="clearPreview('append')"> Skip empty rows</label>
+            <label class="check"><input type="checkbox" id="append-clear-target" checked onchange="clearPreview('append')"> Replace what is in the target sheet (otherwise add below it)</label>
 
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="append-add-source-column">
-                    Add source sheet column
-                </label>
-            </div>
-
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="append-clear-target" checked>
-                    Clear target sheet before appending
-                </label>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="runAppendPreview()">
-                    <i class="material-icons">preview</i>
-                    Preview Merge
-                </button>
+            <div class="form-group" style="margin-top: 12px;">
+                <button type="button" class="btn btn-secondary btn-full" id="append-preview-btn" onclick="runAppendPreview(this)">Preview Merge</button>
             </div>
 
             <div id="append-preview" class="hidden">
                 <div class="preview-container">
                     <div class="preview-title">Append Preview</div>
-                    <div id="append-preview-content">Preview will appear here</div>
+                    <div id="append-preview-content"></div>
                 </div>
             </div>
 
             <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="executeAppend()" id="append-execute-btn">
-                    <i class="material-icons">merge_type</i>
-                    Execute Append
-                </button>
-            </div>
-
-            <div id="append-progress" class="hidden">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="append-progress-fill"></div>
-                </div>
-                <div style="text-align: center; font-size: 12px; color: #5f6368;" id="append-status">Processing...</div>
+                <button type="button" class="btn btn-success btn-full" id="append-execute-btn" onclick="executeAppend(this)">Execute Append</button>
             </div>
         </div>
 
@@ -194,7 +171,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="join-left-key">Key Column:</label>
-                        <select class="form-select" id="join-left-key">
+                        <select class="form-select" id="join-left-key" onchange="clearPreview('join')">
                             <option value="">Select column...</option>
                         </select>
                     </div>
@@ -209,7 +186,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="join-right-key">Key Column:</label>
-                        <select class="form-select" id="join-right-key">
+                        <select class="form-select" id="join-right-key" onchange="renderRightColumns()">
                             <option value="">Select column...</option>
                         </select>
                     </div>
@@ -218,14 +195,21 @@
 
             <div class="join-options">
                 <label class="form-label">Join Type:</label>
-                <div class="join-type">
-                    <button class="join-type-option active" onclick="setJoinType('left')">Left Join</button>
-                    <button class="join-type-option" onclick="setJoinType('right')">Right Join</button>
-                    <button class="join-type-option" onclick="setJoinType('inner')">Inner Join</button>
-                    <button class="join-type-option" onclick="setJoinType('full')">Full Join</button>
+                <div class="join-type" role="radiogroup" aria-label="Join type">
+                    <button type="button" class="join-type-option active" data-join="left" onclick="setJoinType('left')">Left</button>
+                    <button type="button" class="join-type-option" data-join="right" onclick="setJoinType('right')">Right</button>
+                    <button type="button" class="join-type-option" data-join="inner" onclick="setJoinType('inner')">Inner</button>
+                    <button type="button" class="join-type-option" data-join="full" onclick="setJoinType('full')">Full</button>
                 </div>
+                <div class="help-text" id="join-type-help"></div>
             </div>
 
+            <div class="form-group">
+                <label class="form-label">Columns to bring from the right sheet:</label>
+                <div class="column-selector" id="join-right-columns">
+                    <div class="help-text">Choose the right sheet first.</div>
+                </div>
+            </div>
 
             <div class="form-group">
                 <label class="form-label" for="mf-conflict-rule">When both sheets have a value in the same column:</label>
@@ -241,50 +225,39 @@
 
             <div class="form-group" id="mf-separator-field" style="display: none;">
                 <label class="form-label" for="mf-conflict-separator">Join the two values with:</label>
-                <input type="text" class="form-input" id="mf-conflict-separator" value=" | ">
+                <input type="text" class="form-input" id="mf-conflict-separator" value=" | " onchange="clearPreview('join')">
             </div>
 
             <div class="form-group">
+                <label class="form-label" for="join-duplicates">When a key appears more than once on the right:</label>
+                <select class="form-select" id="join-duplicates" onchange="clearPreview('join')">
+                    <option value="all">Every match gets its own row</option>
+                    <option value="first">Use the first match only (like VLOOKUP)</option>
+                </select>
+            </div>
+
+            <label class="check"><input type="checkbox" id="join-exact" onchange="clearPreview('join')"> Keys must match exactly (case and spaces)</label>
+
+            <div class="form-group" style="margin-top: 10px;">
                 <label class="form-label" for="join-target-sheet">Target Sheet Name:</label>
-                <input type="text" class="form-input" id="join-target-sheet" placeholder="Joined_Data">
+                <input type="text" class="form-input" id="join-target-sheet" maxlength="100" placeholder="Joined_Data" oninput="clearPreview('join')">
+                <div class="help-text">The join replaces what is in this sheet (after asking).</div>
             </div>
 
             <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="join-clear-target" checked>
-                    Clear target sheet before joining
-                </label>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="runJoinPreview()">
-                    <i class="material-icons">preview</i>
-                    Preview Join
-                </button>
+                <button type="button" class="btn btn-secondary btn-full" id="join-preview-btn" onclick="runJoinPreview(this)">Preview Join</button>
             </div>
 
             <div id="join-preview" class="hidden">
                 <div class="preview-container">
                     <div class="preview-title">Join Preview</div>
-                    <div id="join-preview-content">Preview will appear here</div>
+                    <div id="join-preview-content"></div>
                 </div>
             </div>
 
             <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="executeJoin()" id="join-execute-btn">
-                    <i class="material-icons">call_merge</i>
-                    Execute Join
-                </button>
+                <button type="button" class="btn btn-success btn-full" id="join-execute-btn" onclick="executeJoin(this)">Execute Join</button>
             </div>
-
-            <div class="form-group">
-                <label class="form-label">Undo</label>
-                <div class="mf-note">A join stores an undo point before it writes. If the target sheet already held data its values are written back; if the join created the sheet, undo removes it.</div>
-                <button class="btn btn-secondary btn-full" onclick="mfLoadUndo()">Refresh undo list</button>
-                <div id="mf-undo-list" class="mf-scroll"></div>
-                <div id="mf-undo-status"></div>
-            </div>
-
         </div>
 
         <!-- Consolidate Data Tab -->
@@ -296,110 +269,114 @@
                 </div>
             </div>
 
-            <div class="consolidate-config">
+            <div class="form-group">
                 <label class="form-label">Group By Columns:</label>
                 <div class="column-selector" id="consolidate-group-columns">
                     <div class="loading">Select source sheets first</div>
                 </div>
-                <div class="help-text">Select columns to group data by</div>
+                <div class="help-text">One result row per combination of these values; none gives one total row.</div>
             </div>
 
-            <div class="consolidate-config">
+            <div class="form-group">
                 <label class="form-label">Numeric Columns (to aggregate):</label>
                 <div class="column-selector" id="consolidate-numeric-columns">
                     <div class="loading">Select source sheets first</div>
                 </div>
-                <div class="help-text">Select numeric columns to sum up</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Calculate:</label>
+                <label class="check"><input type="checkbox" name="calc" value="sum" checked onchange="clearPreview('consolidate')"> Sum</label>
+                <label class="check"><input type="checkbox" name="calc" value="average" onchange="clearPreview('consolidate')"> Average</label>
+                <label class="check"><input type="checkbox" name="calc" value="count" onchange="clearPreview('consolidate')"> Count of numbers</label>
+                <label class="check"><input type="checkbox" name="calc" value="min" onchange="clearPreview('consolidate')"> Minimum</label>
+                <label class="check"><input type="checkbox" name="calc" value="max" onchange="clearPreview('consolidate')"> Maximum</label>
+                <div class="help-text">A "Rows" column always counts the rows of each group. Text in numeric columns is not counted.</div>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="consolidate-target-sheet">Target Sheet Name:</label>
-                <input type="text" class="form-input" id="consolidate-target-sheet" placeholder="Consolidated_Data">
+                <input type="text" class="form-input" id="consolidate-target-sheet" maxlength="100" placeholder="Consolidated_Data" oninput="clearPreview('consolidate')">
+                <div class="help-text">The result replaces what is in this sheet (after asking).</div>
             </div>
 
             <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="consolidate-include-averages">
-                    Include average columns
-                </label>
-            </div>
-
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="consolidate-clear-target" checked>
-                    Clear target sheet before consolidating
-                </label>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="runConsolidatePreview()">
-                    <i class="material-icons">preview</i>
-                    Preview Consolidation
-                </button>
+                <button type="button" class="btn btn-secondary btn-full" id="consolidate-preview-btn" onclick="runConsolidatePreview(this)">Preview Consolidation</button>
             </div>
 
             <div id="consolidate-preview" class="hidden">
                 <div class="preview-container">
                     <div class="preview-title">Consolidation Preview</div>
-                    <div id="consolidate-preview-content">Preview will appear here</div>
+                    <div id="consolidate-preview-content"></div>
                 </div>
             </div>
 
             <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="executeConsolidate()">
-                    <i class="material-icons">compress</i>
-                    Execute Consolidation
-                </button>
+                <button type="button" class="btn btn-success btn-full" id="consolidate-execute-btn" onclick="executeConsolidate(this)">Execute Consolidation</button>
             </div>
         </div>
 
         <!-- Import External Tab -->
         <div id="import-tab" class="tab-content">
-            <div class="form-group">
-                <label class="form-label" for="external-spreadsheet-id">External Spreadsheet ID:</label>
-                <input type="text" class="form-input" id="external-spreadsheet-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms">
-                <div class="help-text">Copy the spreadsheet ID from the URL</div>
-            </div>
+            <div id="import-disabled" class="message warning hidden"><span>Importing from other spreadsheets is turned off in Settings for this spreadsheet.</span></div>
+            <div id="import-form">
+                <div class="form-group">
+                    <label class="form-label" for="external-spreadsheet-id">Link or ID of the other spreadsheet:</label>
+                    <input type="text" class="form-input" id="external-spreadsheet-id" placeholder="https://docs.google.com/spreadsheets/d/..." spellcheck="false" oninput="clearPreview('import')">
+                    <div class="help-text">Any spreadsheet your Google account can open. MergeFlow only reads it.</div>
+                </div>
 
-            <div class="form-group">
-                <label class="form-label" for="external-sheet-name">External Sheet Name:</label>
-                <input type="text" class="form-input" id="external-sheet-name" placeholder="Sheet1">
-            </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-secondary btn-small" id="import-load-btn" onclick="loadExternalSheets(this)">Load sheets</button>
+                </div>
 
-            <div class="form-group">
-                <label class="form-label" for="import-target-sheet">Target Sheet Name:</label>
-                <input type="text" class="form-input" id="import-target-sheet" placeholder="Imported_Data">
-            </div>
+                <div class="form-group">
+                    <label class="form-label" for="external-sheet-name">Sheet to import:</label>
+                    <select class="form-select" id="external-sheet-name" onchange="clearPreview('import')">
+                        <option value="">Load the sheets first</option>
+                    </select>
+                </div>
 
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="import-clear-target" checked>
-                    Clear target sheet before importing
-                </label>
-            </div>
+                <div class="form-group">
+                    <label class="form-label" for="import-target-sheet">Target Sheet Name:</label>
+                    <input type="text" class="form-input" id="import-target-sheet" maxlength="100" placeholder="Imported_Data" oninput="clearPreview('import')">
+                </div>
 
-            <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="testExternalConnection()">
-                    <i class="material-icons">link</i>
-                    Test Connection
-                </button>
-            </div>
+                <label class="check"><input type="checkbox" id="import-include-headers" checked onchange="clearPreview('import')"> Row 1 has column names (matched by name when adding below)</label>
+                <label class="check"><input type="checkbox" id="import-clear-target" checked onchange="clearPreview('import')"> Replace what is in the target sheet (otherwise add below it)</label>
 
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="executeImport()">
-                    <i class="material-icons">cloud_download</i>
-                    Import Data
-                </button>
+                <div class="form-group" style="margin-top: 12px;">
+                    <button type="button" class="btn btn-secondary btn-full" id="import-preview-btn" onclick="runImportPreview(this)">Preview Import</button>
+                </div>
+
+                <div id="import-preview" class="hidden">
+                    <div class="preview-container">
+                        <div class="preview-title">Import Preview</div>
+                        <div id="import-preview-content"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button type="button" class="btn btn-success btn-full" id="import-execute-btn" onclick="executeImport(this)">Import Data</button>
+                </div>
             </div>
         </div>
 
         <!-- History Tab -->
         <div id="history-tab" class="tab-content">
+            <div class="section-title">Undo</div>
+            <div class="mf-note">Every merge stores an undo point before it writes. Undo gives the target sheet back the contents it had before; a sheet the merge created is removed. Formatting is not part of an undo point.</div>
             <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="loadMergeHistory()">
-                    <i class="material-icons">refresh</i>
-                    Refresh History
-                </button>
+                <button type="button" class="btn btn-secondary btn-small" onclick="mfLoadUndo()">Refresh undo list</button>
+                <button type="button" class="btn btn-secondary btn-small" id="clear-undo-btn" onclick="clearUndoPoints(this)">Clear undo points</button>
+            </div>
+            <div id="mf-undo-list" class="mf-scroll"></div>
+            <div id="mf-undo-status"></div>
+
+            <div class="section-title" style="margin-top: 16px;">Merge history</div>
+            <div class="form-group">
+                <button type="button" class="btn btn-primary btn-small" onclick="loadMergeHistory()">Refresh History</button>
+                <button type="button" class="btn btn-secondary btn-small" id="clear-history-btn" onclick="clearHistory(this)">Clear history</button>
             </div>
 
             <div id="merge-history">
@@ -407,503 +384,359 @@
             </div>
         </div>
 
-        <!-- Settings Tab -->
-        <div id="settings-tab" class="tab-content">
-            <div class="form-group">
-                <label class="form-label" for="max-preview-rows">Max Preview Rows:</label>
-                <input type="number" class="form-input" id="max-preview-rows" value="10" min="5" max="100">
-            </div>
-
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="default-include-headers" checked>
-                    Include headers by default
-                </label>
-            </div>
-
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="default-clear-target" checked>
-                    Clear target sheet by default
-                </label>
-            </div>
-
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="enable-cross-spreadsheet" checked>
-                    Enable cross-spreadsheet merge
-                </label>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="max-merge-history">Max Merge History:</label>
-                <input type="number" class="form-input" id="max-merge-history" value="50" min="10" max="100">
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="saveSettings()">
-                    <i class="material-icons">save</i>
-                    Save Settings
-                </button>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="resetSettings()">
-                    <i class="material-icons">restore</i>
-                    Reset to Defaults
-                </button>
-            </div>
-        </div>
-
-        <div id="merge-result" class="hidden">
-            <div class="merge-summary">
-                <div class="summary-title">Merge Complete</div>
-                <div class="summary-stats" id="merge-summary-content">Operation completed successfully</div>
-            </div>
-        </div>
-
-        <div id="status-message"></div>
+        <div class="footer-links"><a href="#" onclick="openSettings(); return false;">Settings</a> · <a href="#" onclick="openHelp(); return false;">Help</a></div>
     </div>
 
     <script>
-        let availableSheets = [];
-        let selectedAppendSheets = [];
-        let selectedConsolidateSheets = [];
-        let currentJoinType = 'left';
-        let allColumns = [];
+        var availableSheets = [];
+        var selectedAppendSheets = [];
+        var selectedConsolidateSheets = [];
+        var currentJoinType = 'left';
+        var rightSheetColumns = [];
+        var currentSettings = null;
+        var messageTimer = null;
+        var JOIN_HELP = {
+            left: 'Every row of the left sheet, with the right columns where the key matches.',
+            right: 'Every row of the right sheet, with the left columns where the key matches.',
+            inner: 'Only the rows whose key is in both sheets.',
+            full: 'Every row of both sheets, matched where the keys are equal.'
+        };
 
         function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
+        function byId(id) { return document.getElementById(id); }
+
         function switchTab(tabName) {
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-tab').classList.add('active');
+            document.querySelectorAll('.tab').forEach(function (tab) { tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName); });
+            document.querySelectorAll('.tab-content').forEach(function (content) { content.classList.toggle('active', content.id === tabName + '-tab'); });
 
             if (tabName === 'append' || tabName === 'join' || tabName === 'consolidate') {
                 loadAvailableSheets();
             } else if (tabName === 'history') {
+                mfLoadUndo();
                 loadMergeHistory();
-            } else if (tabName === 'settings') {
-                loadSettings();
             }
         }
 
         function loadAvailableSheets() {
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
+                .withSuccessHandler(function (result) {
+                    if (result && result.success) {
                         availableSheets = result.sheets;
+                        var names = availableSheets.map(function (sheet) { return sheet.name; });
+                        selectedAppendSheets = selectedAppendSheets.filter(function (name) { return names.indexOf(name) !== -1; });
+                        selectedConsolidateSheets = selectedConsolidateSheets.filter(function (name) { return names.indexOf(name) !== -1; });
                         displayAppendSheets();
                         displayConsolidateSheets();
                         populateJoinSheetSelectors();
                     } else {
-                        showMessage('Failed to load sheets: ' + result.error, 'error');
+                        showMessage('Failed to load sheets: ' + (result ? result.error : 'no answer'), 'error');
                     }
                 })
                 .withFailureHandler(onError)
                 .getAvailableSheets();
         }
 
-        function displayAppendSheets() {
-            const container = document.getElementById('append-source-sheets');
-            container.innerHTML = '';
+        function sheetPickerHtml(selected, handler) {
+            if (!availableSheets.length) return '<div class="loading">This spreadsheet has no sheets to merge.</div>';
+            return availableSheets.map(function (sheet, index) {
+                var order = selected.indexOf(sheet.name);
+                return '<button type="button" class="sheet-item' + (order !== -1 ? ' selected' : '') + '" aria-pressed="' + (order !== -1) +
+                    '" data-index="' + index + '" onclick="' + handler + '(this)">' +
+                    '<div class="sheet-name">' + (order !== -1 ? (order + 1) + '. ' : '') + escapeHtml(sheet.name) + '</div>' +
+                    '<div class="sheet-info">' + escapeHtml(sheet.rowCount) + ' rows, ' + escapeHtml(sheet.columnCount) + ' columns</div></button>';
+            }).join('');
+        }
 
-            availableSheets.forEach(sheet => {
-                const sheetItem = document.createElement('div');
-                sheetItem.className = 'sheet-item';
-                sheetItem.onclick = () => toggleAppendSheet(sheet.name, sheetItem);
-                sheetItem.innerHTML = `
-                    <div class="sheet-name">${escapeHtml(sheet.name)}</div>
-                    <div class="sheet-info">${escapeHtml(sheet.rowCount)} rows, ${escapeHtml(sheet.columnCount)} columns</div>`;
-                container.appendChild(sheetItem);
-            });
+        function displayAppendSheets() {
+            byId('append-source-sheets').innerHTML = sheetPickerHtml(selectedAppendSheets, 'toggleAppendSheet');
         }
 
         function displayConsolidateSheets() {
-            const container = document.getElementById('consolidate-source-sheets');
-            container.innerHTML = '';
-
-            availableSheets.forEach(sheet => {
-                const sheetItem = document.createElement('div');
-                sheetItem.className = 'sheet-item';
-                sheetItem.onclick = () => toggleConsolidateSheet(sheet.name, sheetItem);
-                sheetItem.innerHTML = `
-                    <div class="sheet-name">${escapeHtml(sheet.name)}</div>
-                    <div class="sheet-info">${escapeHtml(sheet.rowCount)} rows, ${escapeHtml(sheet.columnCount)} columns</div>`;
-                container.appendChild(sheetItem);
-            });
+            byId('consolidate-source-sheets').innerHTML = sheetPickerHtml(selectedConsolidateSheets, 'toggleConsolidateSheet');
         }
 
         function populateJoinSheetSelectors() {
-            const leftSelect = document.getElementById('join-left-sheet');
-            const rightSelect = document.getElementById('join-right-sheet');
-
-            leftSelect.innerHTML = '<option value="">Select sheet...</option>';
-            rightSelect.innerHTML = '<option value="">Select sheet...</option>';
-
-            availableSheets.forEach(sheet => {
-                leftSelect.innerHTML += `<option value="${escapeHtml(sheet.name)}">${escapeHtml(sheet.name)}</option>`;
-                rightSelect.innerHTML += `<option value="${escapeHtml(sheet.name)}">${escapeHtml(sheet.name)}</option>`;
+            ['left', 'right'].forEach(function (side) {
+                var select = byId('join-' + side + '-sheet');
+                var current = select.value;
+                select.innerHTML = '<option value="">Select sheet...</option>' + availableSheets.map(function (sheet) {
+                    return '<option value="' + escapeHtml(sheet.name) + '">' + escapeHtml(sheet.name) + '</option>';
+                }).join('');
+                if (availableSheets.some(function (sheet) { return sheet.name === current; })) select.value = current;
             });
         }
 
-        function toggleAppendSheet(sheetName, element) {
-            const isSelected = selectedAppendSheets.includes(sheetName);
-            
-            if (isSelected) {
-                selectedAppendSheets = selectedAppendSheets.filter(name => name !== sheetName);
-                element.classList.remove('selected');
-            } else {
-                selectedAppendSheets.push(sheetName);
-                element.classList.add('selected');
-            }
+        function toggleListEntry(list, name) {
+            var index = list.indexOf(name);
+            if (index !== -1) list.splice(index, 1);
+            else list.push(name);
         }
 
-        function toggleConsolidateSheet(sheetName, element) {
-            const isSelected = selectedConsolidateSheets.includes(sheetName);
-            
-            if (isSelected) {
-                selectedConsolidateSheets = selectedConsolidateSheets.filter(name => name !== sheetName);
-                element.classList.remove('selected');
-                updateConsolidateColumns();
-            } else {
-                selectedConsolidateSheets.push(sheetName);
-                element.classList.add('selected');
-                updateConsolidateColumns();
-            }
+        function toggleAppendSheet(element) {
+            toggleListEntry(selectedAppendSheets, availableSheets[Number(element.getAttribute('data-index'))].name);
+            displayAppendSheets();
+            clearPreview('append');
+        }
+
+        function toggleConsolidateSheet(element) {
+            toggleListEntry(selectedConsolidateSheets, availableSheets[Number(element.getAttribute('data-index'))].name);
+            displayConsolidateSheets();
+            clearPreview('consolidate');
+            updateConsolidateColumns();
         }
 
         function updateConsolidateColumns() {
             if (selectedConsolidateSheets.length === 0) {
-                document.getElementById('consolidate-group-columns').innerHTML = '<div class="loading">Select source sheets first</div>';
-                document.getElementById('consolidate-numeric-columns').innerHTML = '<div class="loading">Select source sheets first</div>';
+                byId('consolidate-group-columns').innerHTML = '<div class="loading">Select source sheets first</div>';
+                byId('consolidate-numeric-columns').innerHTML = '<div class="loading">Select source sheets first</div>';
                 return;
             }
-
-            Promise.all(selectedConsolidateSheets.map(sheetName => 
-                new Promise((resolve) => {
-                    google.script.run
-                        .withSuccessHandler((result) => {
-                            resolve(result.success ? result.headers.map(h => h.name) : []);
-                        })
-                        .withFailureHandler(() => resolve([]))
-                        .getSheetHeaders(sheetName);
+            var requested = selectedConsolidateSheets.join('\n');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (requested !== selectedConsolidateSheets.join('\n')) return;
+                    if (!result || !result.success) {
+                        showMessage('Could not read the columns: ' + (result ? result.error : 'no answer'), 'error');
+                        return;
+                    }
+                    displayColumnSelectors(result.common);
                 })
-            )).then(headerSets => {
-                const commonHeaders = headerSets.reduce((common, headers) => 
-                    common.filter(header => headers.includes(header))
-                );
+                .withFailureHandler(onError)
+                .getCommonHeaders(selectedConsolidateSheets);
+        }
 
-                displayColumnSelectors(commonHeaders);
-            });
+        function selectedColumns(containerId) {
+            return Array.from(document.querySelectorAll('#' + containerId + ' .column-item.selected')).map(function (el) { return el.getAttribute('data-column'); });
+        }
+
+        function columnChipsHtml(columns, selected) {
+            return columns.map(function (column) {
+                var on = selected.indexOf(column) !== -1;
+                return '<button type="button" class="column-item' + (on ? ' selected' : '') + '" aria-pressed="' + on + '" data-column="' +
+                    escapeHtml(column) + '" title="' + escapeHtml(column) + '" onclick="toggleColumn(this)">' + escapeHtml(column) + '</button>';
+            }).join('');
         }
 
         function displayColumnSelectors(columns) {
-            const groupContainer = document.getElementById('consolidate-group-columns');
-            const numericContainer = document.getElementById('consolidate-numeric-columns');
-
-            groupContainer.innerHTML = '';
-            numericContainer.innerHTML = '';
-
-            columns.forEach(column => {
-                const groupItem = document.createElement('div');
-                groupItem.className = 'column-item';
-                groupItem.onclick = () => toggleColumn(groupItem, 'group');
-                groupItem.textContent = column;
-                groupContainer.appendChild(groupItem);
-
-                const numericItem = document.createElement('div');
-                numericItem.className = 'column-item';
-                numericItem.onclick = () => toggleColumn(numericItem, 'numeric');
-                numericItem.textContent = column;
-                numericContainer.appendChild(numericItem);
-            });
+            var empty = '<div class="help-text">These sheets have no column names in common.</div>';
+            var groups = selectedColumns('consolidate-group-columns');
+            var numbers = selectedColumns('consolidate-numeric-columns');
+            byId('consolidate-group-columns').innerHTML = columns.length ? columnChipsHtml(columns, groups) : empty;
+            byId('consolidate-numeric-columns').innerHTML = columns.length ? columnChipsHtml(columns, numbers) : empty;
         }
 
-        function toggleColumn(element, type) {
+        function toggleColumn(element) {
             element.classList.toggle('selected');
+            element.setAttribute('aria-pressed', element.classList.contains('selected') ? 'true' : 'false');
+            var panel = element.closest('.tab-content');
+            if (panel) clearPreview(panel.id.replace('-tab', ''));
         }
 
         function loadJoinSheetHeaders(side) {
-            const sheetName = document.getElementById(`join-${side}-sheet`).value;
-            if (!sheetName) return;
+            clearPreview('join');
+            var sheetName = byId('join-' + side + '-sheet').value;
+            var keySelect = byId('join-' + side + '-key');
+            if (!sheetName) {
+                keySelect.innerHTML = '<option value="">Select column...</option>';
+                if (side === 'right') { rightSheetColumns = []; renderRightColumns(); }
+                return;
+            }
+            keySelect.innerHTML = '<option value="">Loading...</option>';
 
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        const keySelect = document.getElementById(`join-${side}-key`);
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
                         keySelect.innerHTML = '<option value="">Select column...</option>';
-                        
-                        result.headers.forEach(header => {
-                            keySelect.innerHTML += `<option value="${escapeHtml(header.name)}">${escapeHtml(header.name)}</option>`;
-                        });
+                        showMessage('Could not read the columns: ' + (result ? result.error : 'no answer'), 'error');
+                        return;
+                    }
+                    keySelect.innerHTML = '<option value="">' + (result.headers.length ? 'Select column...' : 'This sheet is empty') + '</option>' +
+                        result.headers.map(function (header) {
+                            return '<option value="' + escapeHtml(header.name) + '">' + escapeHtml(header.name) + '</option>';
+                        }).join('');
+                    if (side === 'right') {
+                        rightSheetColumns = result.headers.map(function (header) { return header.name; });
+                        renderRightColumns();
                     }
                 })
                 .withFailureHandler(onError)
                 .getSheetHeaders(sheetName);
         }
 
+        function renderRightColumns() {
+            clearPreview('join');
+            var key = byId('join-right-key').value;
+            var columns = rightSheetColumns.filter(function (column) { return column !== key; });
+            var box = byId('join-right-columns');
+            if (!columns.length) {
+                box.innerHTML = '<div class="help-text">' + (rightSheetColumns.length ? 'The right sheet has no other columns.' : 'Choose the right sheet first.') + '</div>';
+                return;
+            }
+            box.innerHTML = columnChipsHtml(columns, columns);
+        }
+
         function setJoinType(type) {
             currentJoinType = type;
-            document.querySelectorAll('.join-type-option').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            document.querySelectorAll('.join-type-option').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-join') === type); });
+            byId('join-type-help').textContent = JOIN_HELP[type];
+            // Right and full joins keep every row of the right sheet, so each match is its own row.
+            var duplicates = byId('join-duplicates');
+            duplicates.disabled = type === 'right' || type === 'full';
+            if (duplicates.disabled) duplicates.value = 'all';
+            clearPreview('join');
+        }
+
+        function clearPreview(kind) {
+            var box = byId(kind + '-preview');
+            if (box) box.classList.add('hidden');
         }
 
         // Builds the appended table on the server and shows the rows it produced,
         // without writing any of them.
-        function runAppendPreview() {
+        function runAppendPreview(button) {
             if (selectedAppendSheets.length === 0) {
                 showMessage('Choose the source sheets first', 'error');
                 return;
             }
-
-            const config = mfAppendConfig();
-            showMessage('Building the appended table. Nothing is being written.', 'info');
-
-            google.script.run
-                .withSuccessHandler(mfOnAppendPreview)
-                .withFailureHandler(onError)
-                .previewAppend(config);
-        }
-
-        function executeAppend() {
-            if (selectedAppendSheets.length === 0) {
-                showMessage('Please select source sheets first', 'error');
-                return;
-            }
-
-            const targetSheetName = document.getElementById('append-target-sheet').value.trim();
-            if (!targetSheetName) {
-                showMessage('Please enter a target sheet name', 'error');
-                return;
-            }
-
-            const config = mfAppendConfig();
-
-            document.getElementById('append-execute-btn').disabled = true;
-            document.getElementById('append-progress').classList.remove('hidden');
-            
-            let progress = 0;
-            const progressInterval = setInterval(() => {
-                progress += 10;
-                document.getElementById('append-progress-fill').style.width = progress + '%';
-                if (progress >= 90) clearInterval(progressInterval);
-            }, 200);
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    clearInterval(progressInterval);
-                    document.getElementById('append-progress-fill').style.width = '100%';
-                    document.getElementById('append-execute-btn').disabled = false;
-                    document.getElementById('append-progress').classList.add('hidden');
-                    
-                    if (result.success) {
-                        displayMergeResult('Append', result);
-                        showMessage(result.message, 'success');
-                        mfLoadUndo();
-                        
-                        if (result.errors && result.errors.length > 0) {
-                            showMessage(`Completed with ${result.errors.length} warnings`, 'warning');
-                        }
-                    } else {
-                        showMessage('Append failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler((error) => {
-                    clearInterval(progressInterval);
-                    document.getElementById('append-execute-btn').disabled = false;
-                    document.getElementById('append-progress').classList.add('hidden');
-                    onError(error);
-                })
-                .appendData(config);
-        }
-
-        // Runs the join on the server and shows the rows it produced, without
-        // writing any of them. Replaces a placeholder that only echoed the
-        // settings back and claimed a preview had happened.
-        function runJoinPreview() {
-            const config = mfJoinConfig();
-
-            if (!config.leftSheet || !config.rightSheet || !config.leftKeyColumn || !config.rightKeyColumn) {
-                showMessage('Choose both sheets and both key columns first', 'error');
-                return;
-            }
+            var config = mfAppendConfig();
             if (!config.targetSheetName) {
                 showMessage('Enter a target sheet name so the preview can check what is already there', 'error');
                 return;
             }
-
-            showMessage('Building the join. Nothing is being written.', 'info');
-            google.script.run
-                .withSuccessHandler(mfOnJoinPreview)
-                .withFailureHandler(onError)
-                .previewJoin(config);
+            mfRunPreview('append', button, config);
         }
 
-        function executeJoin() {
-            const leftSheet = document.getElementById('join-left-sheet').value;
-            const rightSheet = document.getElementById('join-right-sheet').value;
-            const leftKey = document.getElementById('join-left-key').value;
-            const rightKey = document.getElementById('join-right-key').value;
-            const targetSheetName = document.getElementById('join-target-sheet').value.trim();
-
-            if (!leftSheet || !rightSheet || !leftKey || !rightKey) {
-                showMessage('Please configure both sheets and key columns', 'error');
+        function executeAppend(button) {
+            if (selectedAppendSheets.length === 0) {
+                showMessage('Please select source sheets first', 'error');
                 return;
             }
-
-            if (!targetSheetName) {
+            var config = mfAppendConfig();
+            if (!config.targetSheetName) {
                 showMessage('Please enter a target sheet name', 'error');
                 return;
             }
+            mfRunMerge('append', button, config);
+        }
 
-            const config = mfJoinConfig();
+        // Runs the join on the server and shows the rows it produced, without
+        // writing any of them.
+        function runJoinPreview(button) {
+            var config = mfJoinConfig();
+            if (!mfCheckJoin(config)) return;
+            mfRunPreview('join', button, config);
+        }
 
-            document.getElementById('join-execute-btn').disabled = true;
+        function executeJoin(button) {
+            var config = mfJoinConfig();
+            if (!mfCheckJoin(config)) return;
+            mfRunMerge('join', button, config);
+        }
 
-            google.script.run
-                .withSuccessHandler((result) => {
-                    document.getElementById('join-execute-btn').disabled = false;
-                    
-                    if (result.success) {
-                        displayMergeResult('Join', result);
-                        showMessage(result.message, 'success');
-                        mfLoadUndo();
-                    } else {
-                        showMessage(result.cancelled ? result.error : 'Join failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler((error) => {
-                    document.getElementById('join-execute-btn').disabled = false;
-                    onError(error);
-                })
-                .joinData(config);
+        function mfCheckJoin(config) {
+            if (!config.leftSheet || !config.rightSheet || !config.leftKeyColumn || !config.rightKeyColumn) {
+                showMessage('Choose both sheets and both key columns first', 'error');
+                return false;
+            }
+            if (config.rightColumns.length === 0 && rightSheetColumns.length > 1) {
+                showMessage('Choose at least one column to bring from the right sheet', 'error');
+                return false;
+            }
+            if (!config.targetSheetName) {
+                showMessage('Enter a target sheet name', 'error');
+                return false;
+            }
+            return true;
         }
 
         // Runs the consolidation on the server and shows the grouped rows it
         // produced, without writing any of them.
-        function runConsolidatePreview() {
-            if (selectedConsolidateSheets.length === 0) {
+        function runConsolidatePreview(button) {
+            var config = mfConsolidateConfig();
+            if (!mfCheckConsolidate(config)) return;
+            mfRunPreview('consolidate', button, config);
+        }
+
+        function executeConsolidate(button) {
+            var config = mfConsolidateConfig();
+            if (!mfCheckConsolidate(config)) return;
+            mfRunMerge('consolidate', button, config);
+        }
+
+        function mfCheckConsolidate(config) {
+            if (config.sourceSheets.length === 0) {
                 showMessage('Choose the source sheets first', 'error');
-                return;
+                return false;
             }
-
-            const config = mfConsolidateConfig();
-            if (config.numericColumns.length === 0) {
-                showMessage('Choose at least one numeric column to aggregate', 'error');
-                return;
+            if (config.numericColumns.length === 0 && config.groupColumns.length === 0) {
+                showMessage('Choose the columns to group by, the numeric columns to aggregate, or both', 'error');
+                return false;
             }
-
-            showMessage('Building the consolidation. Nothing is being written.', 'info');
-
-            google.script.run
-                .withSuccessHandler(mfOnConsolidatePreview)
-                .withFailureHandler(onError)
-                .previewConsolidate(config);
+            if (!config.targetSheetName) {
+                showMessage('Enter a target sheet name', 'error');
+                return false;
+            }
+            return true;
         }
 
-        function executeConsolidate() {
-            if (selectedConsolidateSheets.length === 0) {
-                showMessage('Please select source sheets first', 'error');
+        function loadExternalSheets(button) {
+            var link = byId('external-spreadsheet-id').value.trim();
+            if (!link) {
+                showMessage('Paste the link or ID of the other spreadsheet first', 'error');
                 return;
             }
+            setBusy(button, true, 'Loading...');
+            clearPreview('import');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy(button, false);
+                    if (!result || !result.success) {
+                        showMessage(result ? result.error : 'No answer from the server', 'error');
+                        return;
+                    }
+                    byId('external-sheet-name').innerHTML = '<option value="">Choose a sheet of "' + escapeHtml(result.name) + '"...</option>' +
+                        result.sheets.map(function (sheet) {
+                            return '<option value="' + escapeHtml(sheet.name) + '">' + escapeHtml(sheet.name) + ' (' + escapeHtml(sheet.rows) + ' rows)</option>';
+                        }).join('');
+                    if (!byId('import-target-sheet').value.trim()) byId('import-target-sheet').value = result.name.slice(0, 100);
+                    showMessage('Found ' + result.sheets.length + ' sheet(s) in "' + result.name + '".', 'success');
+                })
+                .withFailureHandler(function (error) { setBusy(button, false); onError(error); })
+                .inspectExternalSpreadsheet(link);
+        }
 
-            const targetSheetName = document.getElementById('consolidate-target-sheet').value.trim();
-            if (!targetSheetName) {
+        function runImportPreview(button) {
+            var config = mfImportConfig();
+            if (!mfCheckImport(config)) return;
+            mfRunPreview('import', button, config);
+        }
+
+        function executeImport(button) {
+            var config = mfImportConfig();
+            if (!mfCheckImport(config)) return;
+            mfRunMerge('import', button, config);
+        }
+
+        function mfCheckImport(config) {
+            if (!config.externalSpreadsheetId || !config.externalSheetName) {
+                showMessage('Paste the link, click "Load sheets" and choose a sheet first', 'error');
+                return false;
+            }
+            if (!config.targetSheetName) {
                 showMessage('Please enter a target sheet name', 'error');
-                return;
+                return false;
             }
-
-            const groupColumns = Array.from(document.querySelectorAll('#consolidate-group-columns .column-item.selected')).map(el => el.textContent);
-            const numericColumns = Array.from(document.querySelectorAll('#consolidate-numeric-columns .column-item.selected')).map(el => el.textContent);
-
-            if (numericColumns.length === 0) {
-                showMessage('Please select at least one numeric column to aggregate', 'error');
-                return;
-            }
-
-            const config = mfConsolidateConfig();
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        displayMergeResult('Consolidate', result);
-                        showMessage(result.message, 'success');
-                        mfLoadUndo();
-                    } else {
-                        showMessage('Consolidation failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler(onError)
-                .consolidateData(config);
-        }
-
-        function testExternalConnection() {
-            const spreadsheetId = document.getElementById('external-spreadsheet-id').value.trim();
-            const sheetName = document.getElementById('external-sheet-name').value.trim();
-
-            if (!spreadsheetId || !sheetName) {
-                showMessage('Please enter both spreadsheet ID and sheet name', 'error');
-                return;
-            }
-
-            showMessage('Testing connection...', 'warning');
-            
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage(`Connection successful! Found ${result.rowsImported} rows`, 'success');
-                    } else {
-                        showMessage('Connection failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler(onError)
-                .importFromExternalSpreadsheet({
-                    externalSpreadsheetId: spreadsheetId,
-                    externalSheetName: sheetName,
-                    targetSheetName: 'test_import_temp',
-                    clearTarget: true
-                });
-        }
-
-        function executeImport() {
-            const spreadsheetId = document.getElementById('external-spreadsheet-id').value.trim();
-            const sheetName = document.getElementById('external-sheet-name').value.trim();
-            const targetSheetName = document.getElementById('import-target-sheet').value.trim();
-
-            if (!spreadsheetId || !sheetName || !targetSheetName) {
-                showMessage('Please fill in all required fields', 'error');
-                return;
-            }
-
-            const config = {
-                externalSpreadsheetId: spreadsheetId,
-                externalSheetName: sheetName,
-                targetSheetName: targetSheetName,
-                clearTarget: document.getElementById('import-clear-target').checked
-            };
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        displayMergeResult('Import', result);
-                        showMessage(`Successfully imported ${result.rowsImported} rows`, 'success');
-                    } else {
-                        showMessage('Import failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler(onError)
-                .importFromExternalSpreadsheet(config);
+            return true;
         }
 
         function loadMergeHistory() {
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
+                .withSuccessHandler(function (result) {
+                    if (result && result.success) {
                         displayMergeHistory(result.history);
                     } else {
-                        document.getElementById('merge-history').innerHTML = '<div class="loading">No merge history found</div>';
+                        byId('merge-history').innerHTML = '<div class="loading">Could not read the merge history: ' + escapeHtml(result ? result.error : '') + '</div>';
                     }
                 })
                 .withFailureHandler(onError)
@@ -911,165 +744,266 @@
         }
 
         function displayMergeHistory(history) {
-            const container = document.getElementById('merge-history');
-            
-            if (history.length === 0) {
-                container.innerHTML = '<div class="loading">No merge operations found</div>';
+            var container = byId('merge-history');
+            if (!history.length) {
+                container.innerHTML = '<div class="loading">No merge operations yet. Every append, join, consolidation and import is listed here.</div>';
                 return;
             }
 
-            let historyHtml = '';
-            history.forEach(entry => {
-                const statusClass = entry.success ? 'status-success' : 'status-error';
-                const timestamp = new Date(entry.timestamp).toLocaleString();
-                
-                historyHtml += `
-                    <div class="history-item">
-                        <div class="history-header">
-                            <div class="history-operation">
-                                <span class="status-indicator ${statusClass}"></span>
-                                ${escapeHtml(entry.operation)}
-                            </div>
-                            <div class="history-timestamp">${escapeHtml(timestamp)}</div>
-                        </div>
-                        <div class="history-details">
-                            ${escapeHtml(getOperationSummary(entry.operation, entry.results))}
-                        </div>
-                    </div>`;
-            });
-            
-            container.innerHTML = historyHtml;
+            container.innerHTML = history.map(function (entry) {
+                return '<div class="history-item">' +
+                    '<div class="history-header">' +
+                        '<div class="history-operation"><span class="status-indicator ' + (entry.success ? 'status-success' : 'status-error') + '"></span>' +
+                            escapeHtml(entry.operation) + (entry.success ? '' : ' (failed)') + '</div>' +
+                        '<div class="history-timestamp">' + escapeHtml(entry.at) + '</div>' +
+                    '</div>' +
+                    '<div class="history-details">' + escapeHtml(entry.summary) + '</div>' +
+                    (entry.user ? '<div class="history-user">By ' + escapeHtml(entry.user) + '</div>' : '') +
+                '</div>';
+            }).join('');
         }
 
-        function getOperationSummary(operation, results) {
-            switch (operation) {
-                case 'APPEND':
-                    return `Merged ${results.sourceSheets?.length || 0} sheets → ${results.totalRowsAppended || 0} rows`;
-                case 'JOIN':
-                    return `${results.joinType} join: ${results.matchedRows || 0} resulting rows`;
-                case 'CONSOLIDATE':
-                    return `Consolidated ${results.sourceSheets?.length || 0} sheets → ${results.consolidatedRows || 0} groups`;
-                case 'IMPORT':
-                    return `Imported ${results.rowsImported || 0} rows from external sheet`;
-                default:
-                    return 'Operation completed';
-            }
+        function clearHistory(button) {
+            confirmClick(button, 'Click again to clear', function () {
+                setBusy(button, true, 'Clearing...');
+                google.script.run
+                    .withSuccessHandler(function (result) {
+                        setBusy(button, false);
+                        if (result && result.success) {
+                            displayMergeHistory(result.history);
+                            showMessage(result.message, 'success');
+                        } else {
+                            showMessage('Could not clear the history: ' + (result ? result.error : 'no answer'), 'error');
+                        }
+                    })
+                    .withFailureHandler(function (error) { setBusy(button, false); onError(error); })
+                    .clearMergeHistory();
+            });
         }
 
         function displayMergeResult(operation, result) {
-            const summaryContent = document.getElementById('merge-summary-content');
-            let content = `<strong>${operation} Operation Complete</strong><br>`;
-            
+            var rows = [];
+            rows.push('• Target Sheet: ' + escapeHtml(result.targetSheet));
             if (operation === 'Append') {
-                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
-                content += `• Rows Added: ${escapeHtml(result.totalRowsAppended)}<br>`;
-                content += `• Source Sheets: ${escapeHtml(result.sourceSheets.map(s => s.name).join(', '))}`;
+                rows.push('• Rows Added: ' + escapeHtml(result.totalRowsAppended) + (result.addedBelow ? ' (below the existing rows)' : ''));
+                rows.push('• Source Sheets: ' + escapeHtml(result.sourceSheets.map(function (s) { return s.name; }).join(', ')));
             } else if (operation === 'Join') {
-                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
-                content += `• Join Type: ${escapeHtml(result.joinType.toUpperCase())}<br>`;
-                content += `• Resulting Rows: ${escapeHtml(result.matchedRows)}`;
+                rows.push('• Join Type: ' + escapeHtml(result.joinType.toUpperCase()));
+                rows.push('• Resulting Rows: ' + escapeHtml(result.outputRows) + ' (' + escapeHtml(result.matchedRows) + ' matched pairs)');
+                rows.push('• No match: ' + escapeHtml(result.leftUnmatched) + ' left, ' + escapeHtml(result.rightUnmatched) + ' right');
             } else if (operation === 'Consolidate') {
-                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
-                content += `• Consolidated Rows: ${escapeHtml(result.consolidatedRows)}<br>`;
-                content += `• Source Sheets: ${escapeHtml(result.sourceSheets.join(', '))}`;
+                rows.push('• Consolidated Rows: ' + escapeHtml(result.consolidatedRows));
+                rows.push('• Source Sheets: ' + escapeHtml(result.sourceSheets.join(', ')));
             } else if (operation === 'Import') {
-                content += `• Target Sheet: ${escapeHtml(result.targetSheet)}<br>`;
-                content += `• Rows Imported: ${escapeHtml(result.rowsImported)}<br>`;
-                content += `• Source: ${escapeHtml(result.externalSpreadsheet)}`;
+                rows.push('• Rows Imported: ' + escapeHtml(result.rowsImported) + (result.addedBelow ? ' (below the existing rows)' : ''));
+                rows.push('• Source: ' + escapeHtml(result.externalSpreadsheet) + ' › ' + escapeHtml(result.externalSheet));
             }
-            
-            summaryContent.innerHTML = content;
-            document.getElementById('merge-result').classList.remove('hidden');
-            
-            setTimeout(() => {
-                document.getElementById('merge-result').classList.add('hidden');
-            }, 10000);
+            (result.warnings || []).forEach(function (warning) { rows.push('• ' + escapeHtml(warning)); });
+
+            var undo = result.undoId
+                ? '<div style="margin-top: 8px;"><button type="button" class="btn btn-secondary btn-small" data-snapshot="' + escapeHtml(result.undoId) + '" onclick="mfUndoOne(this)">Undo this merge</button></div>'
+                : '<div class="mf-note">Undo is not available for this merge: ' + escapeHtml(result.undoUnavailableReason) + '</div>';
+
+            byId('merge-summary-title').textContent = operation + ' Operation Complete';
+            byId('merge-summary-content').innerHTML = rows.join('<br>') + undo;
+            var box = byId('merge-result');
+            box.setAttribute('data-snapshot', result.undoId || '');
+            box.classList.remove('hidden');
         }
 
         function loadSettings() {
             google.script.run
-                .withSuccessHandler((settings) => {
-                    document.getElementById('max-preview-rows').value = settings.maxPreviewRows;
-                    document.getElementById('default-include-headers').checked = settings.defaultIncludeHeaders;
-                    document.getElementById('default-clear-target').checked = settings.defaultClearTarget;
-                    document.getElementById('enable-cross-spreadsheet').checked = settings.enableCrossSpreadsheetMerge;
-                    document.getElementById('max-merge-history').value = settings.maxMergeHistory;
+                .withSuccessHandler(function (settings) {
+                    var first = currentSettings === null;
+                    currentSettings = settings;
+                    if (first) {
+                        byId('append-include-headers').checked = settings.defaultIncludeHeaders;
+                        byId('append-clear-target').checked = settings.defaultClearTarget;
+                        byId('import-include-headers').checked = settings.defaultIncludeHeaders;
+                        byId('import-clear-target').checked = settings.defaultClearTarget;
+                    }
+                    byId('import-disabled').classList.toggle('hidden', settings.enableCrossSpreadsheetMerge);
+                    byId('import-form').classList.toggle('hidden', !settings.enableCrossSpreadsheetMerge);
                 })
                 .withFailureHandler(onError)
                 .getMergeFlowSettings();
         }
 
-        function saveSettings() {
-            const settings = {
-                maxPreviewRows: parseInt(document.getElementById('max-preview-rows').value),
-                defaultIncludeHeaders: document.getElementById('default-include-headers').checked,
-                defaultClearTarget: document.getElementById('default-clear-target').checked,
-                enableCrossSpreadsheetMerge: document.getElementById('enable-cross-spreadsheet').checked,
-                maxMergeHistory: parseInt(document.getElementById('max-merge-history').value)
-            };
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage(result.message, 'success');
-                    } else {
-                        showMessage('Settings save failed: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler(onError)
-                .saveMergeFlowSettings(settings);
+        function applyJoinOptions(options) {
+            if (!options || !options.conflictRules) return;
+            var select = byId('mf-conflict-rule');
+            var current = select.value;
+            select.innerHTML = options.conflictRules.map(function (rule) {
+                return '<option value="' + escapeHtml(rule.id) + '">' + escapeHtml(rule.name) + '</option>';
+            }).join('');
+            select.value = current || options.defaultConflictRule;
         }
 
-        function resetSettings() {
-            if (confirm('Reset all settings to defaults?')) {
-                document.getElementById('max-preview-rows').value = 10;
-                document.getElementById('default-include-headers').checked = true;
-                document.getElementById('default-clear-target').checked = true;
-                document.getElementById('enable-cross-spreadsheet').checked = true;
-                document.getElementById('max-merge-history').value = 50;
-                saveSettings();
-            }
+        function openSettings() {
+            google.script.run.withFailureHandler(onError).showSettings();
         }
 
+        function openHelp() {
+            google.script.run.withFailureHandler(onError).showHelp();
+        }
+
+        // Errors and warnings stay until dismissed or replaced; confirmations fade.
         function showMessage(message, type) {
-            document.getElementById('status-message').innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
-            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
+            var box = byId('status-message');
+            clearTimeout(messageTimer);
+            if (!message) { box.innerHTML = ''; return; }
+            box.innerHTML = '<div class="message ' + escapeHtml(type || 'info') + '" role="' + (type === 'error' ? 'alert' : 'status') + '"><span>' +
+                escapeHtml(message) + '</span><button type="button" class="message-close" aria-label="Dismiss message" onclick="showMessage(\'\')">×</button></div>';
+            if (type === 'success' || type === 'info') messageTimer = setTimeout(function () { box.innerHTML = ''; }, 8000);
+            if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
         }
 
         function onError(error) {
-            showMessage('Error: ' + error.toString(), 'error');
+            document.querySelectorAll('button[data-busy]').forEach(function (button) { setBusy(button, false); });
+            showMessage('Error: ' + String((error && error.message) || error), 'error');
+        }
+
+        // Disables a button while its server call runs (a second click used to start the merge again).
+        function setBusy(button, busy, text) {
+            if (!button) return;
+            if (busy) {
+                if (!button.getAttribute('data-label')) button.setAttribute('data-label', button.textContent);
+                button.setAttribute('data-busy', 'true');
+                button.disabled = true;
+                if (text) button.textContent = text;
+            } else {
+                button.removeAttribute('data-busy');
+                button.disabled = false;
+                if (button.getAttribute('data-label')) button.textContent = button.getAttribute('data-label');
+                button.removeAttribute('data-label');
+            }
+        }
+
+        // Two-step confirmation: the first click arms the button, the second runs the action.
+        function confirmClick(button, confirmText, action) {
+            if (button.getAttribute('data-armed') === 'true') {
+                button.removeAttribute('data-armed');
+                button.classList.remove('confirm');
+                button.textContent = button.getAttribute('data-original');
+                action();
+                return;
+            }
+            button.setAttribute('data-armed', 'true');
+            button.setAttribute('data-original', button.textContent);
+            button.textContent = confirmText;
+            button.classList.add('confirm');
+            setTimeout(function () {
+                if (button.getAttribute('data-armed') === 'true') {
+                    button.removeAttribute('data-armed');
+                    button.classList.remove('confirm');
+                    button.textContent = button.getAttribute('data-original');
+                }
+            }, 6000);
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            loadAvailableSheets();
+            var initial = document.body.getAttribute('data-initial-tab');
             loadSettings();
+            google.script.run.withSuccessHandler(applyJoinOptions).withFailureHandler(onError).getJoinOptions();
+            setJoinType('left');
+            switchTab(['append', 'join', 'consolidate', 'import', 'history'].indexOf(initial) !== -1 ? initial : 'append');
+            if (initial === 'import' || initial === 'history') loadAvailableSheets();
         });
     </script>
 
     <script>
-        // Real join preview, conflict rules and undo.
+        // Real previews, conflict rules and undo.
         // Server values are escaped with the page's escapeHtml helper.
         // Config builders shared by preview and execute, so what was previewed
         // cannot drift from what is written.
         function mfAppendConfig() {
             return {
-                sourceSheets: selectedAppendSheets,
-                targetSheetName: document.getElementById('append-target-sheet').value.trim(),
-                includeHeaders: document.getElementById('append-include-headers').checked,
-                addSourceColumn: document.getElementById('append-add-source-column').checked,
-                clearTarget: document.getElementById('append-clear-target').checked
+                sourceSheets: selectedAppendSheets.slice(),
+                targetSheetName: byId('append-target-sheet').value.trim(),
+                includeHeaders: byId('append-include-headers').checked,
+                addSourceColumn: byId('append-add-source-column').checked,
+                skipEmptyRows: byId('append-skip-empty').checked,
+                clearTarget: byId('append-clear-target').checked
             };
         }
 
         function mfConsolidateConfig() {
             return {
-                sourceSheets: selectedConsolidateSheets,
-                targetSheetName: document.getElementById('consolidate-target-sheet').value.trim(),
-                groupColumns: Array.from(document.querySelectorAll('#consolidate-group-columns .column-item.selected')).map(function (el) { return el.textContent; }),
-                numericColumns: Array.from(document.querySelectorAll('#consolidate-numeric-columns .column-item.selected')).map(function (el) { return el.textContent; }),
-                includeAverages: document.getElementById('consolidate-include-averages').checked,
-                clearTarget: document.getElementById('consolidate-clear-target').checked
+                sourceSheets: selectedConsolidateSheets.slice(),
+                targetSheetName: byId('consolidate-target-sheet').value.trim(),
+                groupColumns: selectedColumns('consolidate-group-columns'),
+                numericColumns: selectedColumns('consolidate-numeric-columns'),
+                calculations: Array.from(document.querySelectorAll('input[name="calc"]:checked')).map(function (el) { return el.value; })
             };
+        }
+
+        function mfJoinConfig() {
+            return {
+                leftSheet: byId('join-left-sheet').value,
+                rightSheet: byId('join-right-sheet').value,
+                leftKeyColumn: byId('join-left-key').value,
+                rightKeyColumn: byId('join-right-key').value,
+                joinType: currentJoinType,
+                conflictRule: byId('mf-conflict-rule').value,
+                conflictSeparator: byId('mf-conflict-separator').value,
+                duplicates: byId('join-duplicates').value,
+                exactMatch: byId('join-exact').checked,
+                rightColumns: selectedColumns('join-right-columns'),
+                targetSheetName: byId('join-target-sheet').value.trim()
+            };
+        }
+
+        function mfImportConfig() {
+            return {
+                externalSpreadsheetId: byId('external-spreadsheet-id').value.trim(),
+                externalSheetName: byId('external-sheet-name').value,
+                targetSheetName: byId('import-target-sheet').value.trim(),
+                includeHeaders: byId('import-include-headers').checked,
+                clearTarget: byId('import-clear-target').checked
+            };
+        }
+
+        function mfRunPreview(kind, button, config) {
+            showMessage('');
+            setBusy(button, true, 'Building the preview...');
+            var runner = google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy(button, false);
+                    if (kind === 'append') mfOnAppendPreview(result);
+                    else if (kind === 'join') mfOnJoinPreview(result);
+                    else if (kind === 'consolidate') mfOnConsolidatePreview(result);
+                    else mfOnImportPreview(result);
+                })
+                .withFailureHandler(function (error) { setBusy(button, false); onError(error); });
+            if (kind === 'append') runner.previewAppend(config);
+            else if (kind === 'join') runner.previewJoin(config);
+            else if (kind === 'consolidate') runner.previewConsolidate(config);
+            else runner.previewImport(config);
+        }
+
+        function mfRunMerge(kind, button, config) {
+            var operation = { append: 'Append', join: 'Join', consolidate: 'Consolidate', import: 'Import' }[kind];
+            showMessage('');
+            setBusy(button, true, 'Working...');
+            var runner = google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy(button, false);
+                    if (result && result.success) {
+                        clearPreview(kind);
+                        displayMergeResult(operation, result);
+                        showMessage(result.message, 'success');
+                        loadAvailableSheets();
+                    } else if (result && result.cancelled) {
+                        showMessage(result.error, 'info');
+                    } else {
+                        showMessage(operation + ' failed: ' + (result ? result.error : 'no answer from the server'), 'error');
+                    }
+                })
+                .withFailureHandler(function (error) { setBusy(button, false); onError(error); });
+            if (kind === 'append') runner.appendData(config);
+            else if (kind === 'join') runner.joinData(config);
+            else if (kind === 'consolidate') runner.consolidateData(config);
+            else runner.importFromExternalSpreadsheet(config);
         }
 
         function mfRenderSample(sample, headerRow) {
@@ -1084,15 +1018,35 @@
             return html + '</div>';
         }
 
-        function mfOnAppendPreview(result) {
-            var box = document.getElementById('append-preview-content');
-            document.getElementById('append-preview').classList.remove('hidden');
+        function mfPreviewFailed(box, result) {
+            box.innerHTML = '<div class="mf-status mf-bad">' +
+                escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
+        }
 
-            if (!result || !result.success) {
-                box.innerHTML = '<div class="mf-status mf-bad">' +
-                    escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
-                return;
-            }
+        function mfTargetNote(result) {
+            if (!result.targetExistingRows) return '';
+            return '<div class="mf-note">"' + escapeHtml(result.targetSheetName) + '" already holds ' +
+                escapeHtml(String(result.targetExistingRows)) + ' row(s). ' +
+                (result.addBelow ? 'The new rows go below them.' : 'They will be replaced.') +
+                ' You will be asked to confirm, and the merge can be undone.</div>';
+        }
+
+        function mfWarnings(result) {
+            return (result.warnings || []).map(function (warning) {
+                return '<div class="mf-status mf-warn">' + escapeHtml(warning) + '</div>';
+            }).join('');
+        }
+
+        function mfShownNote(result) {
+            return result.truncated
+                ? '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s) of ' + escapeHtml(String(result.rowCount)) + '.</div>'
+                : '';
+        }
+
+        function mfOnAppendPreview(result) {
+            var box = byId('append-preview-content');
+            byId('append-preview').classList.remove('hidden');
+            if (!result || !result.success) { mfPreviewFailed(box, result); return; }
 
             var html = '<div class="mf-stat"><span>Rows out</span><span>' + escapeHtml(String(result.rowCount)) + '</span></div>';
             html += '<div class="mf-stat"><span>Columns out</span><span>' + escapeHtml(String(result.columnCount)) + '</span></div>';
@@ -1101,75 +1055,51 @@
                     escapeHtml(String(result.perSheet[i].rows)) + '</span></div>';
             }
             if (result.headerFrom) {
-                html += '<div class="mf-note">The header row is taken from ' + escapeHtml(result.headerFrom) + '.</div>';
+                html += '<div class="mf-note">Column names are taken from ' + escapeHtml(result.headerFrom) + '.</div>';
             }
-            for (var e = 0; e < result.errors.length; e++) {
-                html += '<div class="mf-note">' + escapeHtml(result.errors[e]) + '</div>';
-            }
-            if (result.targetExistingRows > 0) {
-                html += '<div class="mf-note">The target sheet ' + escapeHtml(result.targetSheetName) + ' already holds ' +
-                    escapeHtml(String(result.targetExistingRows)) + ' row(s). You will be asked to confirm before they are touched.</div>';
-            }
-            html += mfRenderSample(result.sample, null);
-            if (result.truncated) {
-                html += '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s).</div>';
-            }
+            html += mfWarnings(result) + mfTargetNote(result);
+            html += mfRenderSample(result.sample, result.headers) + mfShownNote(result);
             html += '<div class="mf-status mf-info">Preview only. Nothing has been written.</div>';
             box.innerHTML = html;
         }
 
-        function mfOnConsolidatePreview(result) {
-            var box = document.getElementById('consolidate-preview-content');
-            document.getElementById('consolidate-preview').classList.remove('hidden');
+        function mfOnImportPreview(result) {
+            var box = byId('import-preview-content');
+            byId('import-preview').classList.remove('hidden');
+            if (!result || !result.success) { mfPreviewFailed(box, result); return; }
 
-            if (!result || !result.success) {
-                box.innerHTML = '<div class="mf-status mf-bad">' +
-                    escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
-                return;
-            }
+            var html = '<div class="mf-stat"><span>Source</span><span>' + escapeHtml(result.externalSpreadsheet) + ' › ' + escapeHtml(result.externalSheet) + '</span></div>';
+            html += '<div class="mf-stat"><span>Rows out</span><span>' + escapeHtml(String(result.rowCount)) + '</span></div>';
+            html += '<div class="mf-stat"><span>Columns out</span><span>' + escapeHtml(String(result.columnCount)) + '</span></div>';
+            html += mfWarnings(result) + mfTargetNote(result);
+            html += mfRenderSample(result.sample, result.headers) + mfShownNote(result);
+            html += '<div class="mf-status mf-info">Preview only. Values are copied, formulas become their results. Nothing has been written.</div>';
+            box.innerHTML = html;
+        }
+
+        function mfOnConsolidatePreview(result) {
+            var box = byId('consolidate-preview-content');
+            byId('consolidate-preview').classList.remove('hidden');
+            if (!result || !result.success) { mfPreviewFailed(box, result); return; }
 
             var html = '<div class="mf-stat"><span>Groups</span><span>' + escapeHtml(String(result.groups)) + '</span></div>';
             html += '<div class="mf-stat"><span>Rows out</span><span>' + escapeHtml(String(result.rowCount)) + '</span></div>';
-            if (result.targetExistingRows > 0) {
-                html += '<div class="mf-note">The target sheet ' + escapeHtml(result.targetSheetName) + ' already holds ' +
-                    escapeHtml(String(result.targetExistingRows)) + ' row(s). You will be asked to confirm before they are replaced.</div>';
-            }
-            html += mfRenderSample(result.sample, result.columns);
-            if (result.truncated) {
-                html += '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s).</div>';
-            }
+            html += mfWarnings(result) + mfTargetNote(result);
+            html += mfRenderSample(result.sample, result.columns) + mfShownNote(result);
             html += '<div class="mf-status mf-info">Preview only. Nothing has been written.</div>';
             box.innerHTML = html;
         }
 
         function mfToggleSeparator() {
-            var rule = document.getElementById('mf-conflict-rule').value;
-            document.getElementById('mf-separator-field').style.display = rule === 'concat' ? 'block' : 'none';
-        }
-
-        function mfJoinConfig() {
-            return {
-                leftSheet: document.getElementById('join-left-sheet').value,
-                rightSheet: document.getElementById('join-right-sheet').value,
-                leftKeyColumn: document.getElementById('join-left-key').value,
-                rightKeyColumn: document.getElementById('join-right-key').value,
-                joinType: currentJoinType,
-                conflictRule: document.getElementById('mf-conflict-rule').value,
-                conflictSeparator: document.getElementById('mf-conflict-separator').value,
-                targetSheetName: document.getElementById('join-target-sheet').value.trim(),
-                clearTarget: document.getElementById('join-clear-target').checked
-            };
+            var rule = byId('mf-conflict-rule').value;
+            byId('mf-separator-field').style.display = rule === 'concat' ? 'block' : 'none';
+            clearPreview('join');
         }
 
         function mfOnJoinPreview(result) {
-            var box = document.getElementById('join-preview-content');
-            document.getElementById('join-preview').classList.remove('hidden');
-
-            if (!result || !result.success) {
-                box.innerHTML = '<div class="mf-status mf-bad">' +
-                    escapeHtml(result ? (result.error || 'Preview failed.') : 'Preview failed.') + '</div>';
-                return;
-            }
+            var box = byId('join-preview-content');
+            byId('join-preview').classList.remove('hidden');
+            if (!result || !result.success) { mfPreviewFailed(box, result); return; }
 
             var stats = result.stats;
             var html = '';
@@ -1182,27 +1112,9 @@
             html += '<div class="mf-stat"><span>Shared column names</span><span>' + escapeHtml(String(result.sharedColumns)) + '</span></div>';
             html += '<div class="mf-stat"><span>Value conflicts</span><span>' + escapeHtml(String(stats.conflicts)) + '</span></div>';
             html += '<div class="mf-stat"><span>Repeated keys on the right</span><span>' + escapeHtml(String(stats.rightDuplicateKeys)) + '</span></div>';
-
-            if (result.targetExistingRows > 0) {
-                html += '<div class="mf-note">"' + escapeHtml(result.targetSheetName) + '" already holds ' +
-                    escapeHtml(String(result.targetExistingRows)) + ' row(s). You will be asked to confirm before they are replaced.</div>';
-            }
-            if (stats.truncated) {
-                html += '<div class="mf-note">The join hit the row ceiling and was cut short. Narrow the data before running it.</div>';
-            }
-
-            html += '<div class="mf-row"><strong>' + escapeHtml(result.headers.join('  |  ')) + '</strong></div>';
-            html += '<div class="mf-scroll">';
-            for (var i = 0; i < result.sample.length; i++) {
-                html += '<div class="mf-row">' + escapeHtml(result.sample[i].join('  |  ')) + '</div>';
-            }
-            html += '</div>';
-            if (result.truncated) {
-                html += '<div class="mf-note">Showing the first ' + escapeHtml(String(result.shown)) + ' row(s) of ' +
-                    escapeHtml(String(result.rowCount)) + '.</div>';
-            }
+            html += mfWarnings(result) + mfTargetNote(result);
+            html += mfRenderSample(result.sample, result.headers) + mfShownNote(result);
             html += '<div class="mf-status mf-info">Preview only. Nothing has been written.</div>';
-
             box.innerHTML = html;
         }
 
@@ -1211,7 +1123,7 @@
         }
 
         function mfOnUndoHistory(result) {
-            var box = document.getElementById('mf-undo-list');
+            var box = byId('mf-undo-list');
             if (!box) return;
             if (!result || !result.success) { box.innerHTML = '<div class="mf-note">Could not read the undo history.</div>'; return; }
             if (!result.snapshots.length) { box.innerHTML = '<div class="mf-note">No undo points have been stored yet.</div>'; return; }
@@ -1219,34 +1131,52 @@
             for (var i = 0; i < result.snapshots.length; i++) {
                 var snap = result.snapshots[i];
                 html += '<div class="mf-row">' + escapeHtml(snap.label) + ' &middot; ' + escapeHtml(snap.sheets.join(', ')) +
-                    ' &middot; ' + escapeHtml(snap.created) +
+                    ' &middot; ' + escapeHtml(snap.createdText || snap.created) +
                     (snap.restored ? '<br>Already restored.'
-                        : '<br><button class="btn btn-secondary" onclick="mfUndoOne(this)" data-snapshot="' + escapeHtml(snap.id) + '">Undo this</button>') +
+                        : '<br><button type="button" class="btn btn-secondary btn-small" onclick="mfUndoOne(this)" data-snapshot="' + escapeHtml(snap.id) + '">Undo this</button>') +
                     '</div>';
             }
             box.innerHTML = html;
         }
 
         function mfUndoOne(button) {
-            google.script.run.withSuccessHandler(mfOnUndone).withFailureHandler(onError)
-                .undoSnapshot(button.getAttribute('data-snapshot'));
+            confirmClick(button, 'Click again to undo', function () {
+                setBusy(button, true, 'Undoing...');
+                google.script.run.withSuccessHandler(function (result) {
+                    setBusy(button, false);
+                    mfOnUndone(result, button.getAttribute('data-snapshot'));
+                }).withFailureHandler(function (error) { setBusy(button, false); onError(error); })
+                    .undoSnapshot(button.getAttribute('data-snapshot'));
+            });
         }
 
-        function mfOnUndone(result) {
-            var box = document.getElementById('mf-undo-status');
-            if (!box) return;
+        function mfOnUndone(result, snapshotId) {
+            var box = byId('mf-undo-status');
             if (!result || !result.success) {
-                box.innerHTML = '<div class="mf-status mf-bad">' + escapeHtml(result ? (result.error || 'Undo failed.') : 'Undo failed.') + '</div>';
+                var failure = result ? (result.error || 'Undo failed.') : 'Undo failed.';
+                box.innerHTML = '<div class="mf-status mf-bad">' + escapeHtml(failure) + '</div>';
+                showMessage(failure, 'error');
                 return;
             }
             box.innerHTML = '<div class="mf-status mf-ok">' + escapeHtml(result.message || 'Restored.') + '</div>';
+            showMessage(result.message || 'Restored.', 'success');
+            var summary = byId('merge-result');
+            if (summary.getAttribute('data-snapshot') === snapshotId) summary.classList.add('hidden');
             mfLoadUndo();
+            loadAvailableSheets();
         }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', mfLoadUndo);
-        } else {
-            mfLoadUndo();
+        function clearUndoPoints(button) {
+            setBusy(button, true, 'Clearing...');
+            google.script.run.withSuccessHandler(function (result) {
+                setBusy(button, false);
+                if (result && result.success) {
+                    showMessage(result.message, 'success');
+                    mfLoadUndo();
+                } else {
+                    showMessage(result ? result.error : 'No answer from the server', 'info');
+                }
+            }).withFailureHandler(function (error) { setBusy(button, false); onError(error); }).clearUndoHistory();
         }
     </script>
 </body>

@@ -286,6 +286,8 @@ function dataOpsDecode_(text) {
  *   { kind: 'insertedColumns', sheetName, at, count }    undo deletes them again
  *   { kind: 'insertedRows',    sheetName, at, count }
  *   { kind: 'createdSheet',    sheetName }               undo deletes the sheet
+ *   { kind: 'sheet',           sheetName, values }       undo clears the sheet, then
+ *                                                       writes values back from A1
  *
  * Returns { saved: true, id } or { saved: false, reason } — the caller reports
  * the reason to the user rather than claiming an undo point exists.
@@ -316,6 +318,13 @@ function dataOpsSaveSnapshot_(label, blocks) {
         blockRows = block.values.length;
         blockColumns = block.values[0].length;
         cellCount += blockRows * blockColumns;
+      } else if (kind === 'sheet') {
+        // A whole sheet's contents, possibly none: undo empties the sheet before writing them,
+        // so rows an operation added below are removed again.
+        payload = dataOpsEncode_(block.values || []);
+        blockRows = (block.values || []).length;
+        blockColumns = blockRows ? block.values[0].length : 0;
+        cellCount += blockRows * blockColumns;
       } else {
         payload = dataOpsEncode_({ at: block.at || 0, count: block.count || 0 });
       }
@@ -334,10 +343,10 @@ function dataOpsSaveSnapshot_(label, blocks) {
       for (var c = 0; c < chunkCount; c++) {
         rows.push([
           id,
-          label || 'Operation',
+          dataOpsPlainText_(label || 'Operation'),
           created,
           kind,
-          block.sheetName || '',
+          dataOpsPlainText_(block.sheetName || ''),
           block.row || 0,
           block.column || 0,
           blockRows,
@@ -364,6 +373,16 @@ function dataOpsSaveSnapshot_(label, blocks) {
   } catch (error) {
     return { saved: false, reason: 'Could not store an undo point: ' + error.message };
   }
+}
+
+/**
+ * Text for the undo sheet that Sheets must not interpret: a sheet name such as "=IMPORTXML(...)"
+ * would become a formula in the hidden undo sheet, and "007" or "2024-01-05" would come back as a
+ * number or a date and no longer match the sheet. A leading apostrophe keeps it text.
+ */
+function dataOpsPlainText_(text) {
+  var value = String(text === null || text === undefined ? '' : text);
+  return /^\s*[=+\-@']/.test(value) || /\d/.test(value) || /^\s*(true|false)\s*$/i.test(value) ? "'" + value : value;
 }
 
 /**
@@ -462,6 +481,7 @@ function getUndoHistory() {
           id: id,
           label: String(data[i][DATAOPS_COL_LABEL - 1] || 'Operation'),
           created: dataOpsIsoString_(data[i][DATAOPS_COL_CREATED - 1]),
+          createdText: dataOpsLocalTime_(data[i][DATAOPS_COL_CREATED - 1]),
           sheets: [],
           cells: 0,
           restored: true
@@ -487,6 +507,19 @@ function getUndoHistory() {
 
   } catch (error) {
     return { success: false, error: error.toString(), snapshots: [] };
+  }
+}
+
+/**
+ * A snapshot time as the user reads it: in the spreadsheet's time zone, not UTC.
+ */
+function dataOpsLocalTime_(value) {
+  try {
+    var date = dataOpsIsDate_(value) ? value : new Date(value);
+    if (isNaN(date.getTime())) return '';
+    return Utilities.formatDate(date, SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm');
+  } catch (error) {
+    return '';
   }
 }
 
@@ -552,6 +585,7 @@ function undoSnapshot(snapshotId) {
     var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     var restoredCells = 0;
     var touchedSheets = [];
+    var removedSheets = [];
     var problems = [];
 
     // Newest block first, so an operation that inserted columns and then wrote
@@ -575,7 +609,7 @@ function undoSnapshot(snapshotId) {
         var made = spreadsheet.getSheetByName(block.sheetName);
         if (made) {
           spreadsheet.deleteSheet(made);
-          touchedSheets.push(block.sheetName);
+          removedSheets.push(block.sheetName);
         }
         continue;
       }
@@ -595,6 +629,17 @@ function undoSnapshot(snapshotId) {
       if (block.kind === 'insertedRows') {
         if (payload.count > 0) target.deleteRows(payload.at, payload.count);
         touchedSheets.push(block.sheetName);
+        continue;
+      }
+
+      if (block.kind === 'sheet') {
+        target.clearContents();
+        if (payload && payload.length && payload[0].length) {
+          dataOpsEnsureSize_(target, payload.length, payload[0].length);
+          target.getRange(1, 1, payload.length, payload[0].length).setValues(payload);
+          restoredCells += payload.length * payload[0].length;
+        }
+        if (touchedSheets.indexOf(block.sheetName) === -1) touchedSheets.push(block.sheetName);
         continue;
       }
 
@@ -620,14 +665,24 @@ function undoSnapshot(snapshotId) {
     }
     sheet.getRange(2, DATAOPS_COL_RESTORED, flags.length, 1).setValues(flags);
 
+    var parts = [];
+    if (removedSheets.length) {
+      parts.push('Removed the sheet(s) the operation had created: ' + removedSheets.join(', ') + '.');
+    }
+    if (touchedSheets.length || !removedSheets.length) {
+      parts.push('Restored ' + restoredCells + ' cell value(s) across ' +
+        touchedSheets.length + ' sheet(s). Cell formatting, notes and validation ' +
+        'rules are not part of a snapshot and were left as they are.');
+    }
+    if (problems.length) parts.push(problems.join(' '));
+
     return {
       success: true,
       restoredCells: restoredCells,
-      sheets: touchedSheets,
+      sheets: touchedSheets.concat(removedSheets),
+      removedSheets: removedSheets,
       problems: problems,
-      message: 'Restored ' + restoredCells + ' cell value(s) across ' +
-        touchedSheets.length + ' sheet(s). Cell formatting, notes and validation ' +
-        'rules are not part of a snapshot and were left as they are.'
+      message: parts.join(' ')
     };
 
   } catch (error) {
