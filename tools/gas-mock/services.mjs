@@ -450,7 +450,14 @@ export function createServices(env) {
     if (state.triggers.length >= 20) throw gasError('This script has too many triggers. Triggers must be deleted from the script before more can be added.');
     // Editor add-on restrictions: at most hourly, and one trigger of each type per user per document.
     if (spec.everyMinutes) throw gasError('Add-on time-driven triggers can run at most once an hour; use everyHours(1) or less often.');
-    const sameType = state.triggers.find(t => String(t.getEventType()) === eventType && (t._spec.sourceId ?? null) === (spec.sourceId ?? null));
+    if (!spec.sourceId && typeof env.activeSpreadsheetId === 'function') {
+      try {
+        const docId = env.activeSpreadsheetId();
+        Object.defineProperty(spec, 'docId', { value: docId, enumerable: false, writable: true, configurable: true });
+      } catch {}
+    }
+    const docKey = spec.sourceId ?? spec.docId ?? null;
+    const sameType = state.triggers.find(t => String(t.getEventType()) === eventType && (t._spec.sourceId ?? t._spec.docId ?? null) === docKey);
     if (sameType) {
       throw gasError(eventType === 'CLOCK' ? 'This add-on has created too many time-based triggers in this document for this Google user account.' : `This add-on has created too many ${eventType.toLowerCase().replace(/_/g, ' ')} triggers in this document for this Google user account.`);
     }
@@ -534,8 +541,12 @@ export function createServices(env) {
     newTrigger: handler => triggerBuilder(handler),
     getProjectTriggers: () => realm.Array.from(state.triggers),
     getUserTriggers: doc => {
-      const id = doc && typeof doc.getId === 'function' ? doc.getId() : null;
-      return realm.Array.from(state.triggers.filter(t => !id || !t._spec.sourceId || t._spec.sourceId === id));
+      if (!doc || typeof doc.getId !== 'function') return realm.Array.from(state.triggers);
+      const id = doc.getId();
+      return realm.Array.from(state.triggers.filter(t => {
+        const key = t._spec.sourceId ?? t._spec.docId;
+        return key === undefined || key === null || key === id;
+      }));
     },
     getScriptTriggers: () => realm.Array.from(state.triggers),
     deleteTrigger: t => {
@@ -643,6 +654,7 @@ export function createServices(env) {
   };
   function driveObj(f) {
     if (f._proxy) return f._proxy;
+    const emailOf = e => String(e?.getEmail?.() ?? e).trim();
     const impl = {
       getId: () => f.id,
       getName: () => f.name,
@@ -654,15 +666,46 @@ export function createServices(env) {
       getDateCreated: () => new realm.Date(f.created.getTime()),
       getLastUpdated: () => new realm.Date(f.updated.getTime()),
       getSize: () => (f.blob ? f.blob._buffer().length : 0),
-      getOwner: () => makeUser(env.user.email),
+      getOwner: () => {
+        if (f.owner === null) return null;
+        if (typeof f.owner === 'string' && f.owner) return makeUser(f.owner);
+        return makeUser(env.user.email);
+      },
       getEditors: () => realm.Array.from(f.editors.map(makeUser)),
       getViewers: () => realm.Array.from(f.viewers.map(makeUser)),
-      addEditor: e => (f.editors.push(String(e?.getEmail?.() ?? e)), state.sharing.push({ file: f.id, role: 'editor', user: String(e) }), f._proxy),
-      addViewer: e => (f.viewers.push(String(e?.getEmail?.() ?? e)), state.sharing.push({ file: f.id, role: 'viewer', user: String(e) }), f._proxy),
+      addEditor: e => {
+        const email = emailOf(e);
+        if (!f.editors.includes(email)) f.editors.push(email);
+        f.viewers = f.viewers.filter(v => v !== email);
+        state.sharing.push({ file: f.id, role: 'editor', user: email });
+        return f._proxy;
+      },
+      addViewer: e => {
+        const email = emailOf(e);
+        if (f.editors.includes(email) || f.viewers.includes(email)) return f._proxy;
+        f.viewers.push(email);
+        state.sharing.push({ file: f.id, role: 'viewer', user: email });
+        return f._proxy;
+      },
       addEditors: list => (list.forEach(e => impl.addEditor(e)), f._proxy),
       addViewers: list => (list.forEach(e => impl.addViewer(e)), f._proxy),
-      removeEditor: () => f._proxy,
-      removeViewer: () => f._proxy,
+      removeEditor: e => {
+        const email = emailOf(e);
+        const wasEditor = f.editors.includes(email);
+        const wasViewer = f.viewers.includes(email);
+        f.editors = f.editors.filter(x => x !== email);
+        f.viewers = f.viewers.filter(x => x !== email);
+        if (wasEditor || wasViewer) state.removedSharing.push({ file: f.id, role: 'editor', user: email });
+        return f._proxy;
+      },
+      removeViewer: e => {
+        const email = emailOf(e);
+        if (f.editors.includes(email)) return f._proxy;
+        if (!f.viewers.includes(email)) return f._proxy;
+        f.viewers = f.viewers.filter(x => x !== email);
+        state.removedSharing.push({ file: f.id, role: 'viewer', user: email });
+        return f._proxy;
+      },
       setSharing: (access, permission) => {
         f.sharing = { access: String(access), permission: String(permission) };
         state.sharing.push({ file: f.id, access: String(access), permission: String(permission) });

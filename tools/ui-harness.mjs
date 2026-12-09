@@ -32,15 +32,28 @@ const CDN_MAP = [
   [/wordcloud@[^/]+\/src\/wordcloud2\.js/, 'wordcloud/src/wordcloud2.js'],
 ];
 
-function localLibrary(url, fromDir) {
+/**
+ * Finds node_modules/<package>/<file> in fromDir or a parent directory. require.resolve() cannot be
+ * used: chart.js and d3 declare package "exports" that do not list their UMD builds, so resolving
+ * 'chart.js/dist/chart.umd.js' throws ERR_PACKAGE_PATH_NOT_EXPORTED.
+ */
+function packageFile(spec, fromDir) {
+  const parts = spec.split('/');
+  const nameLength = spec.startsWith('@') ? 2 : 1;
+  const name = parts.slice(0, nameLength).join('/');
+  const file = parts.slice(nameLength).join('/');
+  for (let dir = path.resolve(fromDir); ; dir = path.dirname(dir)) {
+    const candidate = path.join(dir, 'node_modules', name, file);
+    if (fs.existsSync(candidate)) return candidate;
+    if (path.dirname(dir) === dir) return null;
+  }
+}
+
+export function localLibrary(url, fromDir) {
   for (const [re, mod] of CDN_MAP) {
     if (!re.test(url)) continue;
-    try {
-      const r = createRequire(path.join(fromDir, 'noop.js'));
-      return fs.readFileSync(r.resolve(mod), 'utf8');
-    } catch {
-      return null;
-    }
+    const file = packageFile(mod, fromDir);
+    return file ? fs.readFileSync(file, 'utf8') : null;
   }
   return null;
 }

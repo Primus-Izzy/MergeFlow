@@ -179,6 +179,7 @@ export function createAddonRuntime(srcDir, options = {}) {
     sleeps: [],
     created: [],
     sharing: [],
+    removedSharing: [],
     charts: [],
     images: [],
     merges: [],
@@ -233,6 +234,7 @@ export function createAddonRuntime(srcDir, options = {}) {
   const services = createServices(env);
   const sheets = createSpreadsheetService(env);
   const ss = sheets.loadFixture(spreadsheet);
+  env.activeSpreadsheetId = () => ss.getId();
   if (selection === 'data') {
     const sheet = ss._activeSheet;
     const { lastRow, lastCol } = sheet._contentExtent();
